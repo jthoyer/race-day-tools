@@ -61,7 +61,7 @@ test('every card is one truism and two to five stat cards, with their words', ()
     const src = html[f];
     assert.equal((src.match(/class="headline"/g) || []).length, 1, `${f}: one headline`);
     assert.equal((src.match(/class="subtext"/g) || []).length, 1, `${f}: one subtext`);
-    const n = (src.match(/class="pill-card pill-(?:lime|lavender)"/g) || []).length;
+    const n = (src.match(/class="pill-card pill-(?:lime|lavender|ghost|navy)(?: pill-dashed)?"/g) || []).length;
     assert.ok(n >= 2 && n <= 5, `${f}: two to five stat cards, found ${n}`);
     // Three or more cards, as the D01 and D02 cards have, take the smaller size so the card stays near a square.
     assert.equal(/class="diagram-wrap dense"/.test(src), n >= 3, `${f}: dense only with three or more stat cards`);
@@ -287,4 +287,20 @@ test('truism-filter.js: words all have to match, topic and status narrow it, a b
   assert.match(filterSrc, /state\.q = input\.value;[\s\S]*state\.status = statusSelect\.value;/);
   for (const page of [INDEX, RESEARCH]) assert.match(page, /<select id="tstatus" autocomplete="off">/);
   assert.doesNotMatch(filterSrc, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|fetch\(|XMLHttpRequest|localStorage|sessionStorage/);
+});
+
+test('the ghost and inset navy looks and the feed size are in truisms.css, and the pages carry only the looks (29 Nov 2026)', () => {
+  for (const sel of ['.pill-ghost', '.pill-navy', '.pill-navy.pill-dashed', '.frame.feed', '.frame.feed.brief .diagram-wrap .pill-detail']) {
+    assert.ok(css.includes(sel), `${sel} is defined`);
+  }
+  assert.doesNotMatch(css, /@media/, 'no media rule, as before');
+  const used = {};
+  for (const f of CARDS) {
+    for (const m of html[f].matchAll(/class="pill-card pill-(ghost|navy)( pill-dashed)?"/g)) used[m[1] + (m[2] ? '-dashed' : '')] = (used[m[1] + (m[2] ? '-dashed' : '')] || 0) + 1;
+    // The feed size is added by scripts/render-squares.mjs, never by a page.
+    assert.doesNotMatch(html[f], /class="[^"]*\b(feed|brief)\b/, `${f}: no feed class in a page`);
+    assert.doesNotMatch(html[f], /pill-(?:lime|lavender|ghost) pill-dashed/, `${f}: pill-dashed only joins pill-navy`);
+  }
+  assert.deepEqual(used, { ghost: 7, navy: 2, 'navy-dashed': 1 }, 'the eight cards that use the looks');
+  assert.ok(fs.existsSync(path.join(ROOT, '..', 'scripts', 'render-squares.mjs')));
 });
