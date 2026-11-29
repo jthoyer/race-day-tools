@@ -212,8 +212,9 @@ body {
 }
 
 /* Feed size (29 Nov 2026; the selectors start .frame.feed so they outrank the .dense sizes above): the same card as a 1080 by 1080 image for a Substack note, read at phone feed width. Not used by the pages.
-   scripts/render-squares.mjs adds .feed to the frame, sets --fit (1.2 down to 0.6) until the card fits the square, and adds .brief
-   (the sentence under each label is left out) for a card of five stat cards that cannot fit with them. The sizes are cqw of the
+   scripts/render-squares.mjs adds .feed to the frame and sets --fit (1.2 down to 0.84) until the card fits the square. A card that
+   will not fit at 0.84 grows taller than the square, up to 4:5 (the canvas has min-height, so it takes the height it needs), and only a
+   card taller than that gets .brief (the sentence under each label is left out). The sizes are cqw of the
    1080 px frame, 1 cqw = 10.8 px, and each has a floor, so the smallest text stays readable. */
 .frame.feed { max-width: 1080px; }
 .feed .canvas { padding: 4.45cqw 5.2cqw 4.1cqw; }
