@@ -168,7 +168,7 @@ The front page truisms (18 Nov 2026) carry figures too: the owner's content, in 
 
 **Email must not go live while these ranges are marked UNCHECKED (RD-005):** the PDF carries them off the device and has no DRAFT mark (the owner decided no DRAFT mark, 13 Nov 2026).
 
-Good places to check them: the ACSM position stands on nutrition and on fluid replacement, and the consensus statements on exercise-associated hyponatraemia.
+The source-by-source findings, the reason each value remains `UNCHECKED`, and the owner decisions still open are in [docs/range-verification.md](docs/range-verification.md) (audit dated 29 November 2026). The source register distinguishes evidence for broad principles from evidence for the exact constants; none of the numeric values has been owner-verified.
 
 ## Open decisions
 
