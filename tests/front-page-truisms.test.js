@@ -33,10 +33,10 @@ const unescape = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&
 function cardWords(id) {
   const src = fs.readFileSync(path.join(CARD_DIR, id + '.html'), 'utf8');
   const one = (re) => unescape(re.exec(src)[1]);
-  const tiles = [...src.matchAll(/<div class="pill-card pill-(lime|lavender)">([\s\S]*?)<div class="pill-value">([^<]*)<\/div>\s*<\/div>/g)].map((m) => ({
+  const tiles = [...src.matchAll(/<div class="pill-card pill-(lime|lavender|ghost|navy(?: pill-dashed)?)">([\s\S]*?)<div class="pill-value">([^<]*)<\/div>\s*<\/div>/g)].map((m) => ({
     label: unescape(/class="pill-label">([^<]*)</.exec(m[2])[1]),
     detail: /class="pill-detail">([^<]*)</.test(m[2]) ? unescape(/class="pill-detail">([^<]*)</.exec(m[2])[1]) : '',
-    value: unescape(m[3]), tone: m[1]
+    value: unescape(m[3]), tone: m[1].replace(' pill-dashed', '-dashed')
   }));
   return { headline: one(/class="headline">([^<]*)</), body: one(/class="subtext">([^<]*)</), cards: tiles };
 }
@@ -76,7 +76,7 @@ test('T-files: the landscape pictures are gone, and each entry is the same words
     assert.deepEqual({ headline: e.headline, body: e.body, cards: e.cards }, cardWords(e.id), `${e.id}: the front page says what its card page says`);
     for (const c of e.cards) {
       assert.ok(c.label && c.value, `${e.id}: a card has its label and its figure`);
-      assert.ok(c.tone === 'lime' || c.tone === 'lavender', `${e.id}: tone ${c.tone}`);
+      assert.ok(['lime', 'lavender', 'ghost', 'navy', 'navy-dashed'].includes(c.tone), `${e.id}: tone ${c.tone}`);
     }
   }
 });

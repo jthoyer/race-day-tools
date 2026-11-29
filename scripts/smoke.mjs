@@ -2662,10 +2662,25 @@ for (let i = 0; i < TRUISM_N; i++) {
       check(t.headline.join() === e.headline && t.body.join() === e.body && t.labels.join('|') === e.cards.map((c) => c.label).join('|') && t.details.join('|') === e.cards.map((c) => c.detail).join('|') && t.values.join('|') === e.cards.map((c) => c.value).join('|'), 'S0-a11y: the live truism shows the list\'s headline, body and card text exactly');
       check(t.brand && t.tag && t.tagText === 'Helping Triathletes shift gear', 'S0-a11y: the live truism hides its logo and tagline from a screen reader');
       check((await page.locator('.truism-live img, .truism-live svg').count()) === 0 && (await page.locator('.btn').count()) === 1, 'S0-a11y: the live truism has no image and adds no button');
+      // Every look this truism uses, read as rendered. A see-through look (ghost) is blended over the stage first, because a
+      // contrast is between two solid colours. A truism need not use every look, so only the ones on the page are read.
       const cols = await page.evaluate(() => {
         const bg = (el) => getComputedStyle(el).backgroundColor, fg = (el) => getComputedStyle(el).color;
         const q = (s) => document.querySelector(s);
-        return { white: [fg(q('.tl-headline')), bg(q('.truism'))], lime: [fg(q('.tl-card.lime .tl-label')), bg(q('.tl-card.lime'))], lav: [fg(q('.tl-card.lavender .tl-detail')), bg(q('.tl-card.lavender'))], badge: [fg(q('.tl-badge')), bg(q('.tl-badge'))] };
+        const nums = (c) => c.match(/[\d.]+/g).map(Number);
+        const over = (top, base) => { const [r, g, b, a = 1] = nums(top); const [R, G, B] = nums(base); return `rgb(${r * a + R * (1 - a)}, ${g * a + G * (1 - a)}, ${b * a + B * (1 - a)})`; };
+        const stage = bg(q('.truism'));
+        const out = { white: [fg(q('.tl-headline')), stage], badge: [fg(q('.tl-badge')), bg(q('.tl-badge'))] };
+        for (const look of ['lime', 'lavender', 'ghost', 'navy', 'navy-dashed']) {
+          const card = q('.tl-card.' + look);
+          if (!card) continue;
+          const back = over(bg(card), stage);
+          for (const part of ['label', 'detail', 'value']) {
+            const el = card.querySelector('.tl-' + part);
+            if (el) out[look + '-' + part] = [fg(el), back];
+          }
+        }
+        return out;
       });
       const r = Object.fromEntries(Object.entries(cols).map(([k, [a, b]]) => [k, +ratio(a, b).toFixed(2)]));
       console.log('    contrast as rendered: ' + JSON.stringify(r));

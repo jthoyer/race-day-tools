@@ -57,15 +57,15 @@
       cards: [
         { label: "CLIMB & HEADWIND", detail: "Surging to protect speed spikes lactate. Cap power and spin smooth.", value: "CAP WATTS AT 105%", tone: 'lime' },
         { label: "FLAT & TAILWIND", detail: "Aerodynamics matter most at high speed. Keep head down and stay tucked.", value: "HOLD AERO POSITION", tone: 'lavender' },
-        { label: "DESCENT & RUN OUT", detail: "Hydrate, ingest sodium, and arrive in T2 with fresh running legs.", value: "SAVE THE RUN", tone: 'lavender' }
+        { label: "DESCENT & RUN OUT", detail: "Hydrate, ingest sodium, and arrive in T2 with fresh running legs.", value: "SAVE THE RUN", tone: 'ghost' }
       ] },
     { id: "d01-04-choosing-and-sequencing-races", kind: 'live',
       headline: "One season, one peak.",
       body: "Use C-races for low-pressure gear checks and B-races for tempo simulations. Protect your A-race taper and avoid peak-chasing.",
       cards: [
-        { label: "WEEK 6 \u00b7 C-RACE", detail: "Train through \u00b7 zero taper", value: "KIT REHEARSAL", tone: 'lavender' },
+        { label: "WEEK 6 \u00b7 C-RACE", detail: "Train through \u00b7 zero taper", value: "KIT REHEARSAL", tone: 'ghost' },
         { label: "WEEK 12 \u00b7 B-RACE", detail: "Standard distance at target watts. 3-day freshener.", value: "PACE SIMULATION", tone: 'lavender' },
-        { label: "WEEKS 15\u201316", detail: "", value: "SHARP TAPER", tone: 'lavender' },
+        { label: "WEEKS 15\u201316", detail: "", value: "SHARP TAPER", tone: 'navy' },
         { label: "WEEK 18 \u00b7 A-RACE", detail: "One true peak per season. 100% recovered, fully rehearsed, execution-focused.", value: "TARGET PEAK", tone: 'lime' }
       ] },
     { id: "d01-05-race-logistics-and-travel", kind: 'live',
@@ -74,7 +74,7 @@
       cards: [
         { label: "T-48H \u00b7 ARRIVAL", detail: "Torque check & test spin", value: "BIKE REBUILD", tone: 'lavender' },
         { label: "T-24H \u00b7 CHECK-IN", detail: "Bike & run bags racked", value: "BAG DROPS", tone: 'lavender' },
-        { label: "T-12H \u00b7 EVE", detail: "Bottles mixed & chip on", value: "FUEL LOCKED", tone: 'lavender' },
+        { label: "T-12H \u00b7 EVE", detail: "Bottles mixed & chip on", value: "FUEL LOCKED", tone: 'ghost' },
         { label: "RACE MORNING", detail: "Pump tyres, count rack rows from swim exit, and walk your flow. Zero panic.", value: "TRANSITION WALK", tone: 'lime' }
       ] },
     { id: "d02-swim", kind: 'live',
@@ -91,7 +91,7 @@
       headline: "Straight is faster than strong.",
       body: "Sight every 6 to 10 strokes with a quick glance. Drift off line and you swim extra metres that no amount of pool fitness can win back.",
       cards: [
-        { label: "HEAD DOWN \u00b7 NO SIGHTING \u00b7 +180M WANDERED", detail: "Drifting off-course adds ~3:15 of dead time pool fitness can never win back.", value: "WANDERING ZIG-ZAG PATH", tone: 'lavender' },
+        { label: "HEAD DOWN \u00b7 NO SIGHTING \u00b7 +180M WANDERED", detail: "Drifting off-course adds ~3:15 of dead time pool fitness can never win back.", value: "WANDERING ZIG-ZAG PATH", tone: 'ghost' },
         { label: "SIGHT EVERY 6\u201310 STROKES \u00b7 SAVE 18\u201325% DRAG", detail: "Quick forward glance on breath out, head stays low, feet drafting on the hip. Swimming straight is free speed.", value: "BUOY-TO-BUOY TANGENT", tone: 'lime' }
       ] },
     { id: "d02-02-swim-stroke-efficiency-and-drag", kind: 'live',
@@ -100,14 +100,14 @@
       cards: [
         { label: "HIGH DRAG \u00b7 DROPPED HIPS", detail: "Lifting head drops legs, creating a plough that soaks energy without added speed.", value: "MORE POWER, SAME PACE", tone: 'lavender' },
         { label: "WATER IS 800X DENSER THAN AIR \u00b7 CUT FRONTAL DRAG", detail: "Press the chest, keep hips skimming the surface, and kick compact. Fewer strokes per length at the same pace is real progress.", value: "STREAMLINED TORPEDO", tone: 'lime' },
-        { label: "STROKE COUNT", detail: "per 50m = 90 strokes saved", value: "-3 STROKES", tone: 'lavender' }
+        { label: "STROKE COUNT", detail: "per 50m = 90 strokes saved", value: "-3 STROKES", tone: 'ghost' }
       ] },
     { id: "d02-03-swim-threshold-sets-and-pacing", kind: 'live',
       headline: "The first 200 m always lies.",
       body: "Adrenaline makes a sprint pace feel deceptively easy off the beach. Settle into your trained Critical Swim Speed; the bike charges interest on every early surge.",
       cards: [
-        { label: "CRITICAL SWIM SPEED", detail: "Time difference = exact CSS pace \u00b7 Train from data, not feel", value: "400m + 200m", tone: 'lavender' },
-        { label: "THE FIRST 200M TRAP", detail: "Spiking heart rate to 180 bpm in minute 2 burns glycogen that costs 15 watts on the bike later.", value: "ADRENALINE SURGE", tone: 'lavender' },
+        { label: "CRITICAL SWIM SPEED", detail: "Time difference = exact CSS pace \u00b7 Train from data, not feel", value: "400m + 200m", tone: 'navy' },
+        { label: "THE FIRST 200M TRAP", detail: "Spiking heart rate to 180 bpm in minute 2 burns glycogen that costs 15 watts on the bike later.", value: "ADRENALINE SURGE", tone: 'ghost' },
         { label: "DISCIPLINED SPLITS \u00b7 EVEN PACING", detail: "Let the hotheads sprint. Settle into your trained benchmark by stroke 20. Exit fresh with loose shoulders and a calm heart.", value: "HOLD CSS PACE", tone: 'lime' }
       ] },
     { id: "d02-04-swim-wetsuit-swimming", kind: 'live',
@@ -115,7 +115,7 @@
       body: "A tight suit constricts breathing; a loose suit scoops cold water. Try before you buy, test it in open water, and rehearse peeling it at speed for T1.",
       cards: [
         { label: "01 \u00b7 FIT BEATS BRAND", detail: "Check fit swimming, not standing. Snug chest, zero water scoop at neck, complete arm rotation freedom.", value: "SHOULDER MOBILITY", tone: 'lavender' },
-        { label: "02 \u00b7 ACCLIMATISATION", detail: "Swim in cold water before race week. Adjust to neoprene chest compression so panic never takes hold.", value: "REHEARSE FIRST", tone: 'lavender' },
+        { label: "02 \u00b7 ACCLIMATISATION", detail: "Swim in cold water before race week. Adjust to neoprene chest compression so panic never takes hold.", value: "REHEARSE FIRST", tone: 'ghost' },
         { label: "TRANSITION SPEED \u00b7 SAVE 30 SECONDS", detail: "Unzip on the exit run, pull arms clear, and strip to waist while running. Seconds disappear when neoprene sticks at the ankles.", value: "PRACTISE THE STRIP", tone: 'lime' }
       ] },
     { id: "d02-05-swim-weekly-structure-and-fitness", kind: 'live',
@@ -125,7 +125,7 @@
         { label: "TUE \u00b7 JOB 1", detail: "Catch drills, kick alignment & video check (2,000 m)", value: "TECHNIQUE", tone: 'lavender' },
         { label: "THU \u00b7 JOB 2 \u00b7 THE ENGINE", detail: "100m & 200m repeats on CSS pace clock. Build lactate clearance under fatigue (2,800 m).", value: "CSS THRESHOLD", tone: 'lime' },
         { label: "SAT \u00b7 JOB 3", detail: "Continuous rhythm, pack drafting & buoy turns (2,500 m)", value: "OPEN WATER", tone: 'lavender' },
-        { label: "WATER FEEL RULE", detail: "3 short swims beat 1 marathon slog every time", value: "FADES IN 72H", tone: 'lavender' }
+        { label: "WATER FEEL RULE", detail: "3 short swims beat 1 marathon slog every time", value: "FADES IN 72H", tone: 'navy-dashed' }
       ] },
     { id: 'd07-fuelling-and-hydration', kind: 'live',
       headline: 'Fuelling is a trained skill. 70.3 is an eating contest.',

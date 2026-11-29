@@ -1558,6 +1558,10 @@ p.notice.go {
   --truism-navy: #0a0a8c;
   --truism-lime: #d5ff4f;
   --truism-lavender: #cad0ff;
+  --truism-ghost: rgba(255, 255, 255, 0.13);
+  --truism-ghost-edge: rgba(255, 255, 255, 0.7);
+  --truism-inset: #0a18be;
+  --truism-inset-edge: rgba(255, 255, 255, 0.3);
   container-type: inline-size;
   width: 100%;
   max-width: 560px;
@@ -1633,6 +1637,30 @@ p.notice.go {
 }
 .tl-card.lavender {
   background: var(--truism-lavender);
+}
+/* The two quieter looks of css/truisms.css: ghost (dashed, see-through) and inset navy (lime figure; dashed when navy-dashed). */
+.tl-card.ghost {
+  background: var(--truism-ghost);
+  border: 2px dashed var(--truism-ghost-edge);
+  color: #fff;
+}
+.tl-card.navy,
+.tl-card.navy-dashed {
+  background: var(--truism-inset);
+  border: 2px solid var(--truism-inset-edge);
+  color: #fff;
+}
+.tl-card.navy-dashed {
+  border-style: dashed;
+  border-color: var(--truism-ghost-edge);
+}
+.tl-card.navy .tl-label,
+.tl-card.navy-dashed .tl-label {
+  color: var(--truism-lavender);
+}
+.tl-card.navy .tl-value,
+.tl-card.navy-dashed .tl-value {
+  color: var(--truism-lime);
 }
 .tl-left {
   flex: 1 1 150px;
