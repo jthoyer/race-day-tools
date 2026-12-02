@@ -968,6 +968,7 @@ details.test p {
 }
 .band {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a long word must not widen the column (RD-051) */
   gap: 14px;
   padding: 14px 18px 16px;
   background: var(--ink);
@@ -1080,7 +1081,7 @@ details.test p {
 .band.strip .rn {
   min-width: 0;
   margin: 0;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 .band.strip .rname {
   margin-right: 8px;
