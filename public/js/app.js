@@ -278,7 +278,7 @@
     rows.push(h('p', { class: 'label sep' }, 'After the race'));
     rows.push(h('div', { class: 'locked' },
       h('span', { class: 'c', 'aria-hidden': 'true' }, svg('M7 11V8a5 5 0 0110 0v3M6 11h12v9H6z', 14)),
-      'Review your race', h('span', { class: 'st' }, 'Opens after race day')));
+      'Review your race', h('span', { class: 'st' }, 'Coming later')));
     return rows;
   }
   function focusPlanButton() { var b = document.getElementById(PLAN_BTN_ID); if (b) b.focus(); }
@@ -1393,7 +1393,7 @@
           label: 'Carbs your gut handles', unit: 'g an hour', live: refreshLater,
           invalid: function () { return fuelFieldBad('gut') ? fuelMessage('gut') : ''; }
         }),
-        h('p', { class: 'help' }, 'The most you have taken on long rides without trouble. The plan never goes above it.'),
+        h('div', { class: 'help' }, RD.fuel.GUT_EXPLAIN.map(function (t) { return h('p', null, t); })),
         h('p', { class: 'legname' }, 'Sweat rate'),
         RD.ui.choice([{ value: true, label: typicalText }, { value: false, label: 'I know mine' }], !!d.sweatTypical,
           function (v) { set('details.sweatTypical', v); refresh(); }, 'pill', 'Sweat rate'),

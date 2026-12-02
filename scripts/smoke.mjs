@@ -1888,7 +1888,7 @@ const locked = await planPanel().evaluate((nav) => {
   const sep = [...nav.querySelectorAll('p')].find((x) => /After the race/.test(x.textContent));
   return { found: !!row, text: row && row.innerText.replace(/\s+/g, ' ').trim(), inert: row && (row.matches('a,button,input,select,textarea,[tabindex],[href],[onclick],[aria-current],[role=link],[role=button]') || !!row.querySelector('a,button,input,[tabindex]')), icon: row && row.querySelector('svg').getAttribute('aria-hidden'), sep: !!sep };
 });
-check(locked.found && locked.sep && locked.text === 'Review your race Opens after race day' && !locked.inert && locked.icon === 'true', 'The locked row sits under an "After the race" divider, says "Opens after race day", is not a link or control, and its lock icon is hidden from a screen reader');
+check(locked.found && locked.sep && locked.text === 'Review your race Coming later' && !locked.inert && locked.icon === 'true', 'The locked row sits under an "After the race" divider, says "Coming later", is not a link or control, and its lock icon is hidden from a screen reader');
 check((await page.getByRole('link', { name: /Review/ }).count()) === 0 && (await page.getByRole('button', { name: /Review/ }).count()) === 0, 'No link or button on the page is named Review');
 // Tab order: the button, then the four links, then something outside the panel and the status row. The locked row never takes focus.
 await planBtn().focus();
@@ -1989,7 +1989,7 @@ for (const [hash, step] of [['#/setup/1', 'Race'], ['#/pacing/3', 'Pacing'], ['#
   check(row === `race done ${step.toLowerCase()} plan complete` && !/step|next/.test(row) && (await statusRow().locator('i').count()) === 1 && complete.length === 1 && complete[0][0] === 'rgb(17, 107, 67)' && complete[0][1] > 100 && (await statusRow().locator('.fours').count()) === 0, `${hash} after race day: the status row says "Race done", ${step} and "Plan complete" with one green bar, no "Step n of 4" and no "Next" (${row})`);
   await planBtn().click();
   const panelText = lc(await planPanel().innerText());
-  check((await planPanel().locator('div.locked').count()) === 1 && /after the race review your race opens after race day$/.test(panelText) && (await page.getByRole('link', { name: /Review/ }).count()) === 0 && (await page.getByRole('button', { name: /Review/ }).count()) === 0 && (await panelLinks().count()) === 4 && (await page.locator('[aria-current="step"]').count()) === 1, `${hash} after race day: the panel keeps four rows and the locked Review row, with no Review link or button`);
+  check((await planPanel().locator('div.locked').count()) === 1 && /after the race review your race coming later$/.test(panelText) && (await page.getByRole('link', { name: /Review/ }).count()) === 0 && (await page.getByRole('button', { name: /Review/ }).count()) === 0 && (await panelLinks().count()) === 4 && (await page.locator('[aria-current="step"]').count()) === 1, `${hash} after race day: the panel keeps four rows and the locked Review row, with no Review link or button`);
   const yellow = await page.locator('.btn').evaluateAll((els) => els.filter((e) => getComputedStyle(e).backgroundColor === 'rgb(248, 196, 79)').length);
   check(yellow <= 1 && !(await page.locator('.btn').filter({ hasText: /Review/ }).count()), `${hash} after race day: at most one yellow action and none says Review (${yellow})`);
   const header = hash === '#/card' ? await flatText(page.locator('.racecard .band')) : hash.includes('setup') ? 'Race done' : await flatText(strip());

@@ -374,3 +374,13 @@ test('every valid pacing plan gives times that nutrition accepts, at the extreme
   }
   assert.ok(checked >= 500, 'the sweep really ran: ' + checked);
 });
+
+test('the gut explanation says the figure is entered, never worked out, and the plan never passes it, with no figure of its own (RD-012)', () => {
+  const text = F.GUT_EXPLAIN.join(' ');
+  assert.ok(Array.isArray(F.GUT_EXPLAIN) && F.GUT_EXPLAIN.every((t) => typeof t === 'string' && t.trim()));
+  assert.match(text, /does not work it out/);
+  assert.match(text, /never goes above it/);
+  assert.match(text, /coach or a dietitian/);
+  assert.doesNotMatch(text, /\d/, 'no number: every figure in the app lives in pace.js or fuel.js and is UNCHECKED');
+  assert.doesNotMatch(text, /calculated for you|we calculate/i);
+});
