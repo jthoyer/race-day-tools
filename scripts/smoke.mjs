@@ -776,6 +776,12 @@ check(await page.getByRole('link', { name: 'Change gel times' }).evaluate((e) =>
 check(/^Sports drink( and water)?: about \d+ ml every 15 min$/.test((await page.locator('.racecard .tl .tlline').first().innerText()).trim()), 'The card names the drink in the first line of the bike leg card');
 check(!/typical/i.test(card) && !/Countdown|Debrief|Coming later/.test(card) && /not medical advice/i.test(await appText()), 'The card has no "(typical)", no Countdown or Debrief, and says not medical advice');
 check((await page.locator('.btn:not(.ghost)').count()) === 1 && (await page.locator('.btn:not(.ghost)').innerText()).includes('Email my race card') && (await page.getByRole('button', { name: 'Print top-tube card' }).count()) === 0, 'With pacing and nutrition saved, the email button is the one yellow action, and there is no Print button');
+// Spec criterion 36: the race card links to the Gumroad pack as an outline button. A plain link: not clicked here, so no
+// request is made, and the email button stays the one yellow action (the check above).
+const pack = page.locator('section.pack');
+const packLink = pack.getByRole('link', { name: /See the pack on Gumroad/ });
+check((await pack.count()) === 1 && (await pack.getByRole('heading', { name: 'Racing away from home?' }).isVisible()) && /paid download, sold on Gumroad/.test(await pack.innerText()), 'The race card has a visible "Racing away from home?" card that says the pack is a paid download on Gumroad');
+check((await packLink.getAttribute('href')) === 'https://jthoyer.gumroad.com/l/RaceWeekend' && (await packLink.getAttribute('target')) === '_blank' && /noopener/.test(await packLink.getAttribute('rel')) && (await packLink.evaluate((e) => e.classList.contains('ghost') && e.getBoundingClientRect().height >= 44)), 'The pack link goes to the Gumroad page in a new tab with noopener, is an outline button and is at least 44 px high');
 // RD-037, spec criterion 14: no print root and no print stylesheet. The browser prints the screen as it is.
 check(await page.evaluate(() => !document.getElementById('print-root') && ![...document.styleSheets].some((sh) => [...sh.cssRules].some((r) => r.constructor.name === 'CSSMediaRule' && /print/.test(r.media.mediaText)))), 'There is no #print-root and no print stylesheet');
 await wordsClean('The race card');

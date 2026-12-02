@@ -89,6 +89,10 @@ Decided 18 Nov 2026 (D3): the app adds up anonymous counts, so the owner can see
 - **Off** on `github.io`, for Do Not Track and for Global Privacy Control. One count for each thing for each page load, so a reload counts again.
 - **Not owner-checked yet:** the wording in the footer's About text, and the two go-live steps in *Owner set-up for counts* (docs/analytics.md).
 
+## Outside link
+
+Decided 2 Dec 2026: the race card carries one link to another site, "See the pack on Gumroad", to the owner's paid Race Weekend Operations Pack (criterion 36 in [docs/spec.md](docs/spec.md)). It is a plain link in a new tab, with `rel="noopener"`. It is not a request by the app, so the content policy is unchanged and nothing leaves the device when the page shows it. No count is kept for it and no plan data goes in the link: Gumroad's own page shows visits. The owner is asked to confirm the wording, and that a link to a paid product fits while the app stays free (D6).
+
 ## Contributing
 
 Branches, checks, the safety rules and the policy on AI agents are in [CONTRIBUTING.md](CONTRIBUTING.md). Agents also follow [AGENTS.md](AGENTS.md).

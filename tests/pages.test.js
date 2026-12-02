@@ -271,3 +271,25 @@ test('P-media: app.css has one media query, a min-width of 1024 px, and no print
   assert.deepEqual(queries, ['(min-width: 1024px)']);
   assert.doesNotMatch(css, /@media[^{]*print/);
 });
+
+// Criterion 36: the one link to another site is the Gumroad pack on the race card. It is a plain link: no request, no
+// count, no change to the content policy, and an outline button so the email button stays the one yellow action.
+test('the app has one outside link, to the Gumroad pack, opened with noopener and drawn as an outline button', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
+  const urls = [...app.matchAll(/https?:\/\/[^\s'")]+/g)].map((m) => m[0]).filter((u) => !/w3\.org/.test(u));
+  assert.deepEqual(urls, ['https://jthoyer.gumroad.com/l/RaceWeekend']);
+  const link = /h\('a', \{ class: '([^']*)', href: PACK_URL, target: '_blank', rel: '([^']*)' \}/.exec(app);
+  assert.ok(link, 'the pack link is built from PACK_URL');
+  assert.match(link[1], /\bghost\b/, 'the pack link is an outline button, not yellow');
+  assert.match(link[2], /\bnoopener\b/);
+  assert.match(app, /\(opens in a new tab\)/);
+});
+
+test('the pack link adds no request and no count, and the content policy still names no outside host', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
+  const block = /function packBlock\(r\) \{[\s\S]*?\n  \}\n/.exec(app)[0];
+  assert.doesNotMatch(block, /fetch|XMLHttpRequest|sendBeacon|RD\.stats|onclick/, 'packBlock sends nothing and counts nothing');
+  assert.doesNotMatch(block, /utm_|\bS\.race\b|\br\.(?:name|date|distance)\b/, 'nothing from the plan goes in the link');
+  for (const p of PAGES) assert.doesNotMatch(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(html[p])[1], /gumroad/i, p);
+  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, '_headers'), 'utf8'), /gumroad/i);
+});

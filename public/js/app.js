@@ -912,8 +912,25 @@
       statusRow('card'),
       cardBody(r),
       emailBlock(r),
+      packBlock(r),
       nextAction,
       note('Typical ranges, not medical advice.'));
+  }
+
+  // ---------- the Race Weekend Operations Pack (criterion 36) ----------
+
+  // A plain link to the owner's Gumroad page for a paid template. Not a request: the app sends nothing when it is
+  // tapped, and the content policy is unchanged. It is the app's one link to another site. Shown on the race card
+  // once pace and nutrition are saved, on every host. It is outlined, never yellow: the email button is the one
+  // yellow action (criterion 29). No count is kept for it.
+  var PACK_URL = 'https://jthoyer.gumroad.com/l/RaceWeekend';
+  function packBlock(r) {
+    if (!r.pace || !r.fuel || r.fuel.ok === false) return null;
+    return h('section', { class: 'card pack', 'aria-labelledby': 'pack-h' },
+      h('h2', { class: 'legname', id: 'pack-h' }, 'Racing away from home?'),
+      h('p', { class: 'help' }, 'The Race Weekend Operations Pack is a template for your race-week itinerary, check-in and packing. It is a paid download, sold on Gumroad. It is not part of this app.'),
+      h('a', { class: 'btn ghost', href: PACK_URL, target: '_blank', rel: 'noopener' },
+        'See the pack on Gumroad', h('span', { class: 'sr-only' }, ' (opens in a new tab)')));
   }
 
   // ---------- email the race card (RD-039) ----------
