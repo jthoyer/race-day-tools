@@ -1785,6 +1785,27 @@ for (const [what, save, hash, act] of [
   await page.context().close();
 }
 
+// 33b. RD-051: a 60-character name with no spaces never widens the page, on any screen that shows the name.
+// Isolation: a fresh context per screen; each is checked at three widths by resizing.
+const STRIP_NOSPACE = 'A'.repeat(60);
+for (const [what, hash] of [['pacing part 1', '#/pacing/1'], ['step 1', '#/setup/1'], ['home', '#/'], ['the race card', '#/card']]) {
+  await stripPage(`no-space name on ${what}`, stripSeed({ name: STRIP_NOSPACE }), hash);
+  for (const w of [390, 360, 320]) { await page.setViewportSize({ width: w, height: 844 }); await noHorizontalScroll(`${what} with a 60-character name and no spaces`, w); }
+  await page.context().close();
+}
+
+// 33c. RD-052: a saved date that is not on the calendar is not a date. Step 1 gets no tick, home says "No date yet", and the
+// Race plan panel shows step 1 as not done. Control: a real date still ticks. Isolation: a fresh context each.
+for (const [what, date, ticked] of [['2026-02-31', '2026-02-31', false], ['2026-13-01', '2026-13-01', false], ['a real date', inDays(20), true]]) {
+  await stripPage(`date ${what}`, stripSeed({ date }), '#/');
+  const raceStep = page.locator('li.step', { hasText: 'Choose a race' });
+  const done = (await page.locator('li.step.done', { hasText: 'Choose a race' }).count()) === 1;
+  const text = await raceStep.innerText();
+  check(done === ticked, `Home with a saved date of ${what}: step 1 ${ticked ? 'is' : 'is not'} done`);
+  check(ticked ? !/No date yet/.test(text) : /No date yet/.test(text) && !/ · $/.test(text.replace(/\s+/g, ' ').trim()), `Home with a saved date of ${what}: the race line ${ticked ? 'shows the date' : 'says "No date yet", not a bare distance'}`);
+  await page.context().close();
+}
+
 // 34. The header, the status row and the strip all scroll with the page (A13). Isolation: fresh context.
 await stripPage('strip scroll', stripSeed(), '#/pacing/1');
 {

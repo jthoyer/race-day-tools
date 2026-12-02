@@ -226,9 +226,12 @@
   // The four steps, and where each opens. Home and the Race plan panel both read this, so they never disagree about what is done.
   // Race is done when the race has a date, Pacing when pace is saved, Nutrition when nutrition is saved. The race card
   // (step 4) is done only once pace and nutrition are both saved, and the panel never shows it done (it is the goal).
+  // A saved date counts only when it is a real calendar day. "2026-02-31" is text, not a date: it earns no tick and no date line (RD-052).
+  function hasRealDate(r) { return !!(r && T.addDays(r.date, 0)); }
+
   function stepState(r) {
     return {
-      race: !!(r && r.date),
+      race: hasRealDate(r),
       pacing: !!(r && r.pace),
       nutrition: !!(r && r.fuel),
       card: !!(r && r.pace && r.fuel)
@@ -513,7 +516,7 @@
     var items = [
       stepItem(1, STEP_NAMES[0], {
         state: done.race ? 'done' : nextStep === 1 ? 'now' : 'todo',
-        desc: dist + ' · ' + (r.date ? longDate(r.date) : 'No date yet'),
+        desc: dist + ' · ' + (hasRealDate(r) ? longDate(r.date) : 'No date yet'),
         link: done.race ? ['#/setup/1', 'Edit'] : null
       }),
       stepItem(2, STEP_NAMES[1], {
@@ -543,7 +546,7 @@
       h('div', null,
         days != null ? h('p', { class: 'label' }, daysText(days)) : null,
         h('h1', { tabindex: '-1' }, raceTitle(r)),
-        h('p', { class: 'sub' }, (r.date ? longDate(r.date) : 'No date yet') + '. ' + COUNT_SENTENCE[count]),
+        h('p', { class: 'sub' }, (hasRealDate(r) ? longDate(r.date) : 'No date yet') + '. ' + COUNT_SENTENCE[count]),
         tp && tp.short ? h('p', { class: 'small' }, tp.short) : null),
       h('ol', { class: 'steps' }, items),
       h('div', { class: 'actions' },
@@ -644,7 +647,7 @@
           h('p', { class: 'help' }, legsText(r.distance))),
         bound('race.date', 'text', { label: 'Race date', type: 'date', live: refresh }),
         // A date field shows nothing at all on some phones while it is empty, so say what to do.
-        r.date ? null : h('p', { class: 'help' }, 'Tap the date to choose it.'),
+        hasRealDate(r) ? null : h('p', { class: 'help' }, 'Tap the date to choose it.'),
         h('div', { class: 'actions' },
           h('button', { type: 'button', class: 'btn', onclick: next('pacing/1', checkRace) }, 'Next: choose pacing'),
           hasPlan(r) ? backToCard(checkRace) : null,
@@ -1111,7 +1114,7 @@
         return panel('Edit race', [
           bound('race.name', 'text', { label: 'Race name', placeholder: 'For example, Spring 70.3', live: refresh }),
           bound('race.date', 'text', { label: 'Race date', type: 'date', live: refresh }),
-          r.date ? null : h('p', { class: 'help' }, 'Tap the date to choose it.')]);
+          hasRealDate(r) ? null : h('p', { class: 'help' }, 'Tap the date to choose it.')]);
       }
     };
   }
