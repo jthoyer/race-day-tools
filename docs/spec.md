@@ -63,5 +63,6 @@ Payments and the paywall (D6), the gut-training ladder, Countdown, Debrief, an o
 - The bike time comes from a simple physics model (CdA 0.29, Crr 0.005). It lands near, not on, the blueprint example: 2:47–2:51 against 2:41–2:48.
 - Some truism cards say "Standard" for the Olympic distance and "fuel" or "fuelling" for nutrition, as the owner drew them (criterion 33). Criterion 26 covers the screens and the guides' header and tool, and leaves guide article copy out of scope, so the cards are treated as article copy. The owner has not been asked whether to change the words.
 - The counts (criterion 35) are a rough guide. Each page load counts once, so a person who reloads or comes back counts again, and a script can post to `/api/event` directly. They answer "how many page loads reached this step", not "how many people".
+- "Plan complete" after race day goes by the date only (owner decision, 2 Dec 2026, RD-050). A plan that was never finished still gets it, and a step whose saved plan is out of date still says Done on the Race plan panel.
 - One race at a time. "Start a new race" replaces it and keeps the details.
 - The strategy sequences Pacing after Gate 1. This build makes both now, at the owner's request (3 Nov 2026).
