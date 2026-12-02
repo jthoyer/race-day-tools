@@ -30,6 +30,13 @@
   var BIKE_MIN = [20, 900];
   var RUN_MIN = [15, 540];
   var LOW_GUT = 30; // Below this we suggest gut training before race day.
+  // What the gut figure is, in the words shown beside its field on step 3 and in the guide tool (RD-012). One source, so the two
+  // never differ. No figure in it: the figure is entered by the athlete, and the plan never goes above it.
+  var GUT_EXPLAIN = [
+    'This figure is yours. The app does not work it out for you.',
+    'Use the most carbs an hour you have taken in long, race-effort sessions without stomach trouble.',
+    'The plan never goes above it, on any leg. If you are not sure, talk to your coach or a dietitian.'
+  ];
 
   // UNCHECKED. Typical sweat rate (L an hour) when the athlete has not tested. Marked Typical (RP-02-W1).
   var TYPICAL_SWEAT = { mild: 0.6, warm: 0.8, hot: 1.1 };
@@ -311,6 +318,7 @@
   }
 
   var api = {
+    GUT_EXPLAIN: GUT_EXPLAIN,
     plainName: plainName,
     CARB_CEILING: CARB_CEILING,
     DISTANCE_MESSAGE: DISTANCE_MESSAGE,

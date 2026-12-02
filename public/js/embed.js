@@ -122,6 +122,7 @@
           h('div', { class: 'head' }, h('h2', null, 'Your ' + (DIST_LABEL[st.distance] || '70.3') + ' nutrition'), h('span', { class: 'free' }, 'Free to try')),
           h('div', { class: 'two' }, inp('bike', 'Bike time', null, 'bike'), inp('run', 'Run time', null, 'run')),
           inp('gut', 'Carbs your gut handles', 'g an hour', 'gut', 'decimal'),
+          h('div', { class: 'help' }, RD.fuel.GUT_EXPLAIN.map(function (t) { return h('p', null, t); })),
           h('div', null, h('p', { class: 'label' }, 'Heat'),
             RD.ui.choice([{ value: 'mild', label: 'Mild' }, { value: 'warm', label: 'Warm' }, { value: 'hot', label: 'Hot' }], st.heat,
               function (v) { st.heat = v; draw(); }, 'pill', 'Heat')),
