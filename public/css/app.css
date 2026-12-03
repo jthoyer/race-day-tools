@@ -699,24 +699,28 @@ details.test p {
   font-weight: 600;
   font-size: 14px;
 }
-/* The guides and the truisms links, in the footer: plain links, so "Get started" stays the one yellow action. */
+/* The guides, the truisms and the workbook links, in the footer: plain links, so "Get started" stays the one yellow action. */
 .guides,
-.tlinks {
+.tlinks,
+.plinks {
   display: grid;
   gap: 2px;
 }
 .guides ul,
-.tlinks ul {
+.tlinks ul,
+.plinks ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .guides .tag,
-.tlinks .tag {
+.tlinks .tag,
+.plinks .tag {
   align-self: center;
 }
 .guides a,
-.tlinks a {
+.tlinks a,
+.plinks a {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -1505,11 +1509,13 @@ p.notice.go {
   outline-offset: 3px;
 }
 .sitefoot .guides ul,
-.sitefoot .tlinks ul {
+.sitefoot .tlinks ul,
+.sitefoot .plinks ul {
   padding: 0;
   gap: 0;
 }
-.sitefoot .tlinks {
+.sitefoot .tlinks,
+.sitefoot .plinks {
   margin-top: 24px;
 }
 .sf-legal {

@@ -272,12 +272,13 @@ test('P-media: app.css has one media query, a min-width of 1024 px, and no print
   assert.doesNotMatch(css, /@media[^{]*print/);
 });
 
-// Criterion 36: the one link to another site is the Gumroad pack on the race card. It is a plain link: no request, no
-// count, no change to the content policy, and an outline button so the email button stays the one yellow action.
-test('the app has one outside link, to the Gumroad pack, opened with noopener and drawn as an outline button', () => {
+// Criteria 36 and 37: the only links to another site are the two Gumroad products: the pack on the race card and the workbook in
+// the footer. Each is a plain link: no request, no count, no change to the content policy. The pack is an outline button so the
+// email button stays the one yellow action.
+test('the app has two outside links, both to Gumroad, and the pack link is opened with noopener and drawn as an outline button', () => {
   const app = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
   const urls = [...app.matchAll(/https?:\/\/[^\s'")]+/g)].map((m) => m[0]).filter((u) => !/w3\.org/.test(u));
-  assert.deepEqual(urls, ['https://jthoyer.gumroad.com/l/RaceWeekend']);
+  assert.deepEqual(urls, ['https://jthoyer.gumroad.com/l/FuelRehearsal', 'https://jthoyer.gumroad.com/l/RaceWeekend']);
   const link = /h\('a', \{ class: '([^']*)', href: PACK_URL, target: '_blank', rel: '([^']*)' \}/.exec(app);
   assert.ok(link, 'the pack link is built from PACK_URL');
   assert.match(link[1], /\bghost\b/, 'the pack link is an outline button, not yellow');
@@ -292,4 +293,20 @@ test('the pack link adds no request and no count, and the content policy still n
   assert.doesNotMatch(block, /utm_|\bS\.race\b|\br\.(?:name|date|distance)\b/, 'nothing from the plan goes in the link');
   for (const p of PAGES) assert.doesNotMatch(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(html[p])[1], /gumroad/i, p);
   assert.doesNotMatch(fs.readFileSync(path.join(ROOT, '_headers'), 'utf8'), /gumroad/i);
+});
+
+// Criterion 37: the footer's workbook link sits under the truisms in the same column, in its own section. It is a plain link to
+// the owner's Gumroad page, opened in a new tab with noopener, and says it is on Gumroad. It sends nothing and counts nothing.
+test('the footer links to the workbook on Gumroad under the truisms, as a plain link that sends nothing', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
+  const block = /function workbookLinks\(\) \{[\s\S]*?\n  \}\n/.exec(app)[0];
+  assert.match(block, /class: 'plinks'/);
+  assert.match(block, /h\('h3', null, 'More from TRI Momentum'\)/);
+  assert.match(block, /href: WORKBOOK_URL, target: '_blank', rel: 'noopener'/);
+  assert.match(block, /On Gumroad/);
+  assert.match(block, /\(opens in a new tab\)/);
+  assert.doesNotMatch(block, /fetch|XMLHttpRequest|sendBeacon|RD\.stats|onclick/, 'workbookLinks sends nothing and counts nothing');
+  assert.doesNotMatch(block, /utm_|\bS\.race\b|\br\.(?:name|date|distance)\b/, 'nothing from the plan goes in the link');
+  assert.match(app, /guideLinks\(\), truismLinks\(\), workbookLinks\(\)/, 'the workbook section comes after the truisms, in the same column');
+  assert.match(app, /var WORKBOOK_URL = 'https:\/\/jthoyer\.gumroad\.com\/l\/FuelRehearsal';/);
 });

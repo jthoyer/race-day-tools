@@ -271,6 +271,14 @@ check((await tl.getByRole('heading', { name: 'Truisms', level: 3 }).count()) ===
 check((await tl.getByRole('link').allInnerTexts()).every((t) => /Draft/.test(t)) && /All the truisms/.test(await tl.getByRole('link').nth(0).innerText()) && /The research behind them/.test(await tl.getByRole('link').nth(1).innerText()), 'S0 truism links say what they open and say Draft');
 check(await tl.getByRole('link').evaluateAll((els) => els.every((e) => e.getBoundingClientRect().height >= 44)), 'S0 truism links are at least 44 px high');
 check((await guides.getByRole('link').count()) === 2 && (await guides.getByRole('heading', { name: 'Truisms' }).count()) === 0, 'the guides section still holds the two guides only');
+// Criterion 37: the workbook link, under the truisms in the same footer column. A plain link, not clicked here, so no request
+// leaves the page.
+{
+  const pl = page.locator('section.plinks');
+  const wl = pl.getByRole('link', { name: /70\.3 Rehearsal Workbook/ });
+  check((await pl.count()) === 1 && (await pl.getByRole('heading', { name: 'More from TRI Momentum', level: 3 }).count()) === 1 && (await pl.evaluate((e) => e.closest('.sf-col') === document.querySelector('section.tlinks').closest('.sf-col') && e.previousElementSibling === document.querySelector('section.tlinks'))), 'S0 has a "More from TRI Momentum" section straight under the truisms, in the same footer column');
+  check((await wl.count()) === 1 && (await wl.getAttribute('href')) === 'https://jthoyer.gumroad.com/l/FuelRehearsal' && (await wl.getAttribute('target')) === '_blank' && /noopener/.test(await wl.getAttribute('rel')) && /On Gumroad/.test(await wl.innerText()) && (await wl.evaluate((e) => e.getBoundingClientRect().height >= 44)), 'The workbook link goes to the Gumroad page in a new tab with noopener, says On Gumroad and is at least 44 px high');
+}
 {
   await page.goto(base + '/index.html');
   await page.locator('section.tlinks').getByRole('link').nth(0).click();

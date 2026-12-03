@@ -91,7 +91,9 @@ Decided 18 Nov 2026 (D3): the app adds up anonymous counts, so the owner can see
 
 ## Outside link
 
-Decided 2 Dec 2026: the race card carries one link to another site, "See the pack on Gumroad", to the owner's paid Race Weekend Operations Pack (criterion 36 in [docs/spec.md](docs/spec.md)). It is a plain link in a new tab, with `rel="noopener"`. It is not a request by the app, so the content policy is unchanged and nothing leaves the device when the page shows it. No count is kept for it and no plan data goes in the link: Gumroad's own page shows visits. The owner is asked to confirm the wording, and that a link to a paid product fits while the app stays free (D6).
+Decided 2 Dec 2026: the race card carries a link to another site, "See the pack on Gumroad", to the owner's paid Race Weekend Operations Pack (criterion 36 in [docs/spec.md](docs/spec.md)). It is a plain link in a new tab, with `rel="noopener"`. It is not a request by the app, so the content policy is unchanged and nothing leaves the device when the page shows it. No count is kept for it and no plan data goes in the link: Gumroad's own page shows visits. The owner is asked to confirm the wording, and that a link to a paid product fits while the app stays free (D6).
+
+Decided 3 Dec 2026: the footer of every app screen carries a second plain link, "70.3 Rehearsal Workbook" tagged "On Gumroad" (the product is named "70.3 Fuel Rehearsal Workbook" on Gumroad; the app leaves out "Fuel", criterion 26), to the owner's paid PDF workbook, under the Truisms links (criterion 37). Same rules as the pack link: a new tab with `rel="noopener"`, not a request by the app, no count, no plan data in the link, the content policy unchanged. The product page must be live before this reaches `main`. The owner is asked to confirm the wording (D6 stays open).
 
 ## Contributing
 

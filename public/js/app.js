@@ -444,6 +444,19 @@
       })));
   }
 
+  // The workbook, under the truisms in the same footer column (3 Dec 2026, criterion 37): a heading and one plain link to the
+  // owner's paid 70.3 Fuel Rehearsal Workbook, sold on Gumroad. Not a request: the app sends nothing when it shows or when it is
+  // tapped, no count is kept, and nothing from the plan goes in the link. It opens in a new tab and says "On Gumroad", so nobody
+  // takes it for part of this free app. Fixed words only.
+  var WORKBOOK_URL = 'https://jthoyer.gumroad.com/l/FuelRehearsal';
+  function workbookLinks() {
+    return h('section', { class: 'plinks', 'aria-label': 'More from TRI Momentum' },
+      h('h3', null, 'More from TRI Momentum'),
+      h('ul', null, h('li', null,
+        h('a', { href: WORKBOOK_URL, target: '_blank', rel: 'noopener' },
+          '70.3 Rehearsal Workbook', h('span', { class: 'tag' }, 'On Gumroad'), h('span', { class: 'sr-only' }, ' (opens in a new tab)')))));
+  }
+
   // One of the four steps, as on the front page and the coming-back screen.
   // o: { state: 'done' | 'now' | 'todo' or '' for the plain front-page look, goal, desc, link: [href, text] }
   function stepItem(n, name, o) {
@@ -478,7 +491,7 @@
             h('p', null, 'Tap Get started and work through the four steps. Choose your race, set your pacing, then review your nutrition. Your race card is ready at the end.'),
             h('p', null, "It's free, and you don't need an account. Your plan saves on this device only."),
             h('p', null, 'Want a copy? You can email your race card to yourself as a PDF. Your plan leaves your device only if you ask: emailing your card, or sending us feedback. We also add up anonymous counts of visits, steps and race cards. They hold no name, no address and nothing from your plan. Turn on Do Not Track and we count nothing.')),
-          h('div', { class: 'sf-col' }, guideLinks(), truismLinks())),
+          h('div', { class: 'sf-col' }, guideLinks(), truismLinks(), workbookLinks())),
         h('div', { class: 'sf-legal' },
           h('p', null, 'A guide, not medical advice.'),
           h('a', { class: 'sf-top', href: '#/', onclick: function (e) { e.preventDefault(); window.scrollTo(0, 0); document.querySelector('h1').focus({ preventScroll: true }); } }, 'Back to the top'))));
