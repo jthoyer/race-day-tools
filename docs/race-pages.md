@@ -18,6 +18,8 @@ Ten static pages and a hub, built so a search crawler and a phone with JavaScrip
 
 The canonical host is `https://race.trimomentum.com`. Do not publish a page under a different host and leave the canonical pointing at this one.
 
+People reach them from the app footer: every screen has a **Race day** section with **All race day checklists** → `races/`. That link was added on 3 December 2026, after the pages first went live without one. If the footer changes, keep that link: it is the only internal path from the app to the ten pages.
+
 ## What each page says, and what it refuses to say
 
 Each page has:
@@ -72,7 +74,7 @@ Merging to `main` is a release: Cloudflare Pages builds `main` with no build com
    - one page, with JavaScript off: `https://race.trimomentum.com/races/im-australia/`
    - `https://race.trimomentum.com/sitemap.xml`
    - `https://race.trimomentum.com/robots.txt`
-4. Confirm the live page's `<link rel="canonical">` is `https://race.trimomentum.com/...` and not a `github.io` host.
+4. Confirm the live page's `<link rel="canonical">` is `https://race.trimomentum.com/...` and not a `github.io` host, and that the app footer's **Race day** link opens `races/`.
 5. In Google Search Console (the `race.trimomentum.com` property), submit `sitemap.xml`. Then use URL Inspection → Request indexing for the hub and each of the ten pages. Do the same in Bing Webmaster Tools if it is set up.
 6. The two-week check from the ticket: Search Console → Pages, confirm the ten URLs are "Indexed". If any is "Discovered – currently not indexed" after two weeks, the usual causes are thin duplication, no internal links or a slow host; the link graph and the unique facts are already there, so check the live HTML first.
 7. Record the indexing date and any page that did not index in the Notion ticket (RD-063).

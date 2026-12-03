@@ -31,8 +31,9 @@ const HEADERS = {};
 const server = createServer(async (req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
   try {
-    const body = await readFile(join(ROOT, path.endsWith('/') ? path + 'index.html' : path));
-    res.writeHead(200, { ...HEADERS, 'content-type': TYPES[extname(path)] || 'application/octet-stream' });
+    const file = join(ROOT, path.endsWith('/') ? path + 'index.html' : path);
+    const body = await readFile(file);
+    res.writeHead(200, { ...HEADERS, 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
     res.end(body);
   } catch {
     res.writeHead(404);
@@ -273,17 +274,32 @@ check((await tl.getByRole('heading', { name: 'Truisms', level: 3 }).count()) ===
 check((await tl.getByRole('link').allInnerTexts()).every((t) => !/Draft/.test(t)) && /All the truisms/.test(await tl.getByRole('link').nth(0).innerText()) && /The research behind them/.test(await tl.getByRole('link').nth(1).innerText()), 'S0 truism links say what they open and carry no Draft tag');
 check(await tl.getByRole('link').evaluateAll((els) => els.every((e) => e.getBoundingClientRect().height >= 44)), 'S0 truism links are at least 44 px high');
 check((await guides.getByRole('link').count()) === 2 && (await guides.getByRole('heading', { name: 'Truisms' }).count()) === 0, 'the guides section still holds the two guides only');
-// Criterion 37: the workbook link, under the truisms in the same footer column. A plain link, not clicked here, so no request
+// The race day pages (3 Dec 2026): a Race day section straight under the truisms, in the same column, with one plain internal
+// link to the hub. It is the only way to the ten pages from the app, so it is checked here and opened once.
+{
+  const rl = page.locator('section.rlinks');
+  check((await rl.count()) === 1 && (await rl.getByRole('heading', { name: 'Race day', level: 3 }).count()) === 1 && (await rl.getByRole('link').count()) === 1, 'S0 has a Race day heading and one link');
+  check(await rl.evaluate((e) => e.closest('.sf-col') === document.querySelector('section.tlinks').closest('.sf-col') && e.previousElementSibling === document.querySelector('section.tlinks')), 'S0 has the Race day section straight under the truisms, in the same footer column');
+  const rla = rl.getByRole('link');
+  check((await rla.getAttribute('href')) === 'races/' && /All race day checklists/.test(await rla.innerText()) && (await rla.getAttribute('target')) === null && (await rla.evaluate((e) => e.getBoundingClientRect().height >= 44)), 'The Race day footer link goes to the hub in this tab, says what it opens and is at least 44 px high');
+}
+// Criterion 37: the workbook link, under the race day link in the same footer column. A plain link, not clicked here, so no request
 // leaves the page.
 {
   const pl = page.locator('section.plinks');
   const wl = pl.getByRole('link', { name: /70\.3 Fuel Rehearsal Workbook/ });
-  check((await pl.count()) === 1 && (await pl.getByRole('heading', { name: 'More from TRI Momentum', level: 3 }).count()) === 1 && (await pl.evaluate((e) => e.closest('.sf-col') === document.querySelector('section.tlinks').closest('.sf-col') && e.previousElementSibling === document.querySelector('section.tlinks'))), 'S0 has a "More from TRI Momentum" section straight under the truisms, in the same footer column');
+  check((await pl.count()) === 1 && (await pl.getByRole('heading', { name: 'More from TRI Momentum', level: 3 }).count()) === 1 && (await pl.evaluate((e) => e.closest('.sf-col') === document.querySelector('section.tlinks').closest('.sf-col') && e.previousElementSibling === document.querySelector('section.rlinks'))), 'S0 has a "More from TRI Momentum" section straight under the race day link, in the same footer column');
   check((await wl.count()) === 1 && (await wl.getAttribute('href')) === 'https://jthoyer.gumroad.com/l/FuelRehearsal' && (await wl.getAttribute('target')) === '_blank' && /noopener/.test(await wl.getAttribute('rel')) && /On Gumroad/.test(await wl.innerText()) && (await wl.evaluate((e) => e.getBoundingClientRect().height >= 44)), 'The workbook link goes to the Gumroad page in a new tab with noopener, says On Gumroad and is at least 44 px high');
 }
 {
   const pk = page.locator('section.plinks').getByRole('link', { name: /Race Weekend Operations Pack/ });
   check((await page.locator('section.plinks').getByRole('link').count()) === 2 && (await pk.count()) === 1 && (await pk.getAttribute('href')) === 'https://jthoyer.gumroad.com/l/RaceWeekend' && (await pk.getAttribute('target')) === '_blank' && /noopener/.test(await pk.getAttribute('rel')) && /On Gumroad/.test(await pk.innerText()) && (await pk.evaluate((e) => e.getBoundingClientRect().height >= 44)), 'The footer pack link goes to the Gumroad page in a new tab with noopener, says On Gumroad and is at least 44 px high, and the section holds two links');
+}
+{
+  await page.goto(base + '/index.html');
+  await page.locator('section.rlinks').getByRole('link').click();
+  await page.waitForURL('**/races/');
+  check(/^Race day checklists for ten triathlons/.test(await page.title()), 'the Race day footer link opens the race day hub');
 }
 {
   await page.goto(base + '/index.html');

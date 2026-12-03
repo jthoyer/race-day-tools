@@ -444,6 +444,16 @@
       })));
   }
 
+  // The race day pages, under the truisms in the same footer column (3 Dec 2026): one plain link to the hub at races/.
+  // Static pages, one per race, each organiser fact sourced and dated. A page, not a tool: no tag, no request, no count, and
+  // it opens in this tab, because it is part of this site.
+  function raceLinks() {
+    return h('section', { class: 'rlinks', 'aria-label': 'Race day' },
+      h('h3', null, 'Race day'),
+      h('ul', null,
+        h('li', null, h('a', { href: 'races/' }, 'All race day checklists'))));
+  }
+
   // The owner's two paid products, under the truisms in the same footer column (3 Dec 2026, criterion 37): a heading and two plain
   // links, the 70.3 Fuel Rehearsal Workbook and the Race Weekend Operations Pack (PACK_URL, also on the race card), both sold on Gumroad. Not a request: the app sends nothing when it shows or when it is
   // tapped, no count is kept, and nothing from the plan goes in the link. It opens in a new tab and says "On Gumroad", so nobody
@@ -495,7 +505,7 @@
             h('p', null, 'Tap Get started and work through the four steps. Choose your race, set your pacing, then review your nutrition. Your race card is ready at the end.'),
             h('p', null, "It's free, and you don't need an account. Your plan saves on this device only."),
             h('p', null, 'Want a copy? You can email your race card to yourself as a PDF. Your plan leaves your device only if you ask: emailing your card, or sending us feedback. We also add up anonymous counts of visits, steps and race cards. They hold no name, no address and nothing from your plan. Turn on Do Not Track and we count nothing.')),
-          h('div', { class: 'sf-col' }, guideLinks(), truismLinks(), workbookLinks())),
+          h('div', { class: 'sf-col' }, guideLinks(), truismLinks(), raceLinks(), workbookLinks())),
         h('div', { class: 'sf-legal' },
           h('p', null, 'A guide, not medical advice.'),
           h('a', { class: 'sf-top', href: '#/', onclick: function (e) { e.preventDefault(); window.scrollTo(0, 0); document.querySelector('h1').focus({ preventScroll: true }); } }, 'Back to the top'))));
