@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://race.trimomentum.com/sitemap.xml
