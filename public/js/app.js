@@ -415,32 +415,32 @@
   function isBlankRace(r) { return !r || (!r.name && !r.date && !r.pace && !r.fuel); }
 
   // The guides, in the footer of every app screen (footer redesign, 18 Nov 2026; before that the front page only, owner,
-  // 9 Nov 2026). A new guide is one more entry here. Both are drafts: their ranges are not yet checked against sources,
-  // so each link says so.
+  // 9 Nov 2026). A new guide is one more entry here. The links carry no Draft tag (owner, 3 Dec 2026); each guide page still
+  // says on the page that its ranges are not yet checked.
   var GUIDES = [
-    { href: 'guides/race-fuel.html', title: 'How many gels for a 70.3?', draft: true },
-    { href: 'guides/bike-pacing.html', title: 'How hard should you ride a 70.3 bike?', draft: true }
+    { href: 'guides/race-fuel.html', title: 'How many gels for a 70.3?' },
+    { href: 'guides/bike-pacing.html', title: 'How hard should you ride a 70.3 bike?' }
   ];
   function guideLinks() {
     return h('section', { class: 'guides', 'aria-label': 'Guides' },
       h('h3', null, 'Guides'),
       h('ul', null, GUIDES.map(function (g) {
-        return h('li', null, h('a', { href: g.href }, g.title, g.draft ? h('span', { class: 'tag' }, 'Draft') : null));
+        return h('li', null, h('a', { href: g.href }, g.title));
       })));
   }
 
   // The truisms, under the guides in the same footer column (18 Nov 2026): a heading and two plain links, one to every truism card
-  // and one to the research notes. A separate section from the guides, so the guides list stays the guides. Both pages carry
-  // unchecked figures, so each link says Draft, as the guide links do.
+  // and one to the research notes. A separate section from the guides, so the guides list stays the guides. No Draft tag on the
+  // links (owner, 3 Dec 2026); both pages still say on the page that their figures are unchecked.
   var TRUISM_LINKS = [
-    { href: 'truisms/index.html', title: 'All the truisms', draft: true },
-    { href: 'truisms/research/index.html', title: 'The research behind them', draft: true }
+    { href: 'truisms/index.html', title: 'All the truisms' },
+    { href: 'truisms/research/index.html', title: 'The research behind them' }
   ];
   function truismLinks() {
     return h('section', { class: 'tlinks', 'aria-label': 'Truisms' },
       h('h3', null, 'Truisms'),
       h('ul', null, TRUISM_LINKS.map(function (g) {
-        return h('li', null, h('a', { href: g.href }, g.title, g.draft ? h('span', { class: 'tag' }, 'Draft') : null));
+        return h('li', null, h('a', { href: g.href }, g.title));
       })));
   }
 
