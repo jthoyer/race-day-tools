@@ -282,6 +282,10 @@ check((await guides.getByRole('link').count()) === 2 && (await guides.getByRole(
   check((await wl.count()) === 1 && (await wl.getAttribute('href')) === 'https://jthoyer.gumroad.com/l/FuelRehearsal' && (await wl.getAttribute('target')) === '_blank' && /noopener/.test(await wl.getAttribute('rel')) && /On Gumroad/.test(await wl.innerText()) && (await wl.evaluate((e) => e.getBoundingClientRect().height >= 44)), 'The workbook link goes to the Gumroad page in a new tab with noopener, says On Gumroad and is at least 44 px high');
 }
 {
+  const pk = page.locator('section.plinks').getByRole('link', { name: /Race Weekend Operations Pack/ });
+  check((await page.locator('section.plinks').getByRole('link').count()) === 2 && (await pk.count()) === 1 && (await pk.getAttribute('href')) === 'https://jthoyer.gumroad.com/l/RaceWeekend' && (await pk.getAttribute('target')) === '_blank' && /noopener/.test(await pk.getAttribute('rel')) && /On Gumroad/.test(await pk.innerText()) && (await pk.evaluate((e) => e.getBoundingClientRect().height >= 44)), 'The footer pack link goes to the Gumroad page in a new tab with noopener, says On Gumroad and is at least 44 px high, and the section holds two links');
+}
+{
   await page.goto(base + '/index.html');
   await page.locator('section.tlinks').getByRole('link').nth(0).click();
   await page.waitForURL('**/truisms/index.html');

@@ -295,16 +295,17 @@ test('the pack link adds no request and no count, and the content policy still n
   assert.doesNotMatch(fs.readFileSync(path.join(ROOT, '_headers'), 'utf8'), /gumroad/i);
 });
 
-// Criterion 37: the footer's workbook link sits under the truisms in the same column, in its own section. It is a plain link to
-// the owner's Gumroad page, opened in a new tab with noopener, and says it is on Gumroad. It sends nothing and counts nothing.
-test('the footer links to the workbook on Gumroad under the truisms, as a plain link that sends nothing', () => {
+// Criterion 37: the footer's two Gumroad links sit under the truisms in the same column, in their own section. Each is a plain link
+// to the owner's Gumroad page, opened in a new tab with noopener, and says it is on Gumroad. They send nothing and count nothing.
+test('the footer links to the workbook and the pack on Gumroad under the truisms, as plain links that send nothing', () => {
   const app = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
   const block = /function workbookLinks\(\) \{[\s\S]*?\n  \}\n/.exec(app)[0];
   assert.match(block, /class: 'plinks'/);
   assert.match(block, /h\('h3', null, 'More from TRI Momentum'\)/);
   assert.match(block, /href: WORKBOOK_URL, target: '_blank', rel: 'noopener'/);
-  assert.match(block, /On Gumroad/);
-  assert.match(block, /\(opens in a new tab\)/);
+  assert.match(block, /href: PACK_URL, target: '_blank', rel: 'noopener'/);
+  assert.equal((block.match(/On Gumroad/g) || []).length, 2, 'both links say On Gumroad');
+  assert.equal((block.match(/\(opens in a new tab\)/g) || []).length, 2, 'both links say they open in a new tab');
   assert.doesNotMatch(block, /fetch|XMLHttpRequest|sendBeacon|RD\.stats|onclick/, 'workbookLinks sends nothing and counts nothing');
   assert.doesNotMatch(block, /utm_|\bS\.race\b|\br\.(?:name|date|distance)\b/, 'nothing from the plan goes in the link');
   assert.match(app, /guideLinks\(\), truismLinks\(\), workbookLinks\(\)/, 'the workbook section comes after the truisms, in the same column');
