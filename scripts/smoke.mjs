@@ -208,11 +208,11 @@ await noStatus('S0');
 // The h1, the steps and then the button come in that order.
 const s0tops = [await topOf(page.getByRole('heading', { name: 'Race with a plan.' })), await topOf(page.locator('ol.steps')), await topOf(page.getByRole('link', { name: 'Get started' }))];
 check(s0tops.every((v, i) => i === 0 || v > s0tops[i - 1]), 'S0 shows heading, steps and button in order');
-// O1, resolved by the owner: the guide links are plain links, each tagged Draft. Since the footer redesign (18 Nov 2026) they sit in the footer's link area, on every app screen.
+// O1, resolved by the owner: the guide links are plain links. They were tagged Draft until 3 Dec 2026, when the owner removed the tag. Since the footer redesign (18 Nov 2026) they sit in the footer's link area, on every app screen.
 const guides = page.locator('section.guides');
 const gl = guides.getByRole('link');
 check((await guides.getByRole('heading', { name: 'Guides', level: 3 }).count()) === 1 && (await gl.count()) === 2 && (await guides.evaluate((e) => !!e.closest('.sitefoot'))), 'S0 has a Guides heading and two guide links, in the footer');
-check((await gl.allInnerTexts()).every((t) => /Draft/.test(t)) && /How many gels for a 70\.3\?/.test(await gl.nth(0).innerText()) && /How hard should you ride a 70\.3 bike\?/.test(await gl.nth(1).innerText()), 'S0 guide links use the guides\' own titles and say Draft');
+check((await gl.allInnerTexts()).every((t) => !/Draft/.test(t)) && /How many gels for a 70\.3\?/.test(await gl.nth(0).innerText()) && /How hard should you ride a 70\.3 bike\?/.test(await gl.nth(1).innerText()), 'S0 guide links use the guides\' own titles and carry no Draft tag');
 check(await gl.evaluateAll((els) => els.every((e) => e.getBoundingClientRect().height >= 44)), 'S0 guide links are at least 44 px high');
 check((await guides.locator('.btn, button').count()) === 0, 'S0 guide links are plain links, not buttons or cards');
 check((await topOf(page.getByText('Free. No account needed.'))) < (await topOf(guides)) && (await guides.evaluate((e) => e.getBoundingClientRect().top)) >= (await page.locator('#view').evaluate((b) => b.getBoundingClientRect().bottom)), 'S0 puts the guides below the note, in the footer under the screen (#view)');
@@ -264,13 +264,13 @@ for (const [i, href] of ['guides/race-fuel.html', 'guides/bike-pacing.html'].ent
   await page.waitForURL('**/' + href);
   check(/· TRI Momentum$/.test(await page.title()), `The S0 guide link ${i + 1} opens ${href}`);
 }
-// The truisms, under the guides in the same footer column (18 Nov 2026): a heading and two plain links, each tagged Draft,
+// The truisms, under the guides in the same footer column (18 Nov 2026): a heading and two plain links, with no Draft tag (removed 3 Dec 2026),
 // apart from the guides section, and each opening its page. The two pages link to each other, filter, and do not scroll sideways.
 await page.goto(base + '/index.html');
 await page.locator('section.tlinks').waitFor();
 const tl = page.locator('section.tlinks');
 check((await tl.getByRole('heading', { name: 'Truisms', level: 3 }).count()) === 1 && (await tl.getByRole('link').count()) === 2 && (await tl.evaluate((e) => !!e.closest('.sitefoot') && e.closest('.sf-col') === document.querySelector('section.guides').closest('.sf-col'))), 'S0 has a Truisms heading and two links, in the footer, in the same column as the guides');
-check((await tl.getByRole('link').allInnerTexts()).every((t) => /Draft/.test(t)) && /All the truisms/.test(await tl.getByRole('link').nth(0).innerText()) && /The research behind them/.test(await tl.getByRole('link').nth(1).innerText()), 'S0 truism links say what they open and say Draft');
+check((await tl.getByRole('link').allInnerTexts()).every((t) => !/Draft/.test(t)) && /All the truisms/.test(await tl.getByRole('link').nth(0).innerText()) && /The research behind them/.test(await tl.getByRole('link').nth(1).innerText()), 'S0 truism links say what they open and carry no Draft tag');
 check(await tl.getByRole('link').evaluateAll((els) => els.every((e) => e.getBoundingClientRect().height >= 44)), 'S0 truism links are at least 44 px high');
 check((await guides.getByRole('link').count()) === 2 && (await guides.getByRole('heading', { name: 'Truisms' }).count()) === 0, 'the guides section still holds the two guides only');
 // Criterion 37: the workbook link, under the truisms in the same footer column. A plain link, not clicked here, so no request
