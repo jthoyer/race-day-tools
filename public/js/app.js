@@ -454,7 +454,7 @@
       h('h3', null, 'More from TRI Momentum'),
       h('ul', null, h('li', null,
         h('a', { href: WORKBOOK_URL, target: '_blank', rel: 'noopener' },
-          '70.3 Rehearsal Workbook', h('span', { class: 'tag' }, 'On Gumroad'), h('span', { class: 'sr-only' }, ' (opens in a new tab)')))));
+          '70.3 Fuel Rehearsal Workbook', h('span', { class: 'tag' }, 'On Gumroad'), h('span', { class: 'sr-only' }, ' (opens in a new tab)')))));
   }
 
   // One of the four steps, as on the front page and the coming-back screen.

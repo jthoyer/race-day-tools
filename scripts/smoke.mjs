@@ -127,9 +127,10 @@ async function pdfRowsOk(where, fuelStale) {
 
 // 28 and 29: no whole word "fuel" and no "Standard" in what a person reads.
 // The owner's truism, on the front page, is shown as made ("Standard", "fuel"): its words are left out here, and the rest of the
-// page is read as before (decided 18 Nov 2026, criterion 26).
+// page is read as before (decided 18 Nov 2026, criterion 26). The footer's workbook link carries the product's own name, "70.3 Fuel
+// Rehearsal Workbook", so its link text is left out too (decided 3 Dec 2026, criterion 37).
 async function wordsClean(where) {
-  const t = await page.evaluate(() => { const b = document.body.innerText; const st = document.querySelector('.truism'); return st && st.innerText ? b.replace(st.innerText, '') : b; });
+  const t = await page.evaluate(() => { let b = document.body.innerText; const st = document.querySelector('.truism'); if (st && st.innerText) b = b.replace(st.innerText, ''); const wl = document.querySelector('.plinks a'); if (wl && wl.innerText) b = b.replace(wl.innerText, ''); return b; });
   check(!/\bfuel\b/i.test(t) && !/\bstandard\b/i.test(t) && !/Race-day tools/.test(t), `${where} has no "fuel", "Standard" or "Race-day tools" in its words`);
 }
 // 5 and 6. The header, the Race plan button, the status row and the panel (criterion 19).
@@ -228,7 +229,8 @@ const aboutTop = await page.locator('#about').evaluate((e) => e.getBoundingClien
 // The section reaches the top of the screen, or the page scrolls as far as it can go (it is short, so the bottom stops it).
 const atEnd = await page.evaluate(() => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1);
 check((await page.evaluate(() => location.hash)) === hashBefore && aboutTop >= -2 && (aboutTop <= 40 || atEnd) && (await page.evaluate(() => document.activeElement.id)) === 'about-h', `"Learn more" scrolls to the section and focuses its heading, with the address unchanged (top ${Math.round(aboutTop)} px)`);
-const aboutText = await page.locator('#about').innerText();
+// The workbook link carries the product's own name, with "fuel" in it (criterion 37): the About words are read without it.
+const aboutText = await page.locator('#about').evaluate((e) => { const wl = e.querySelector('.plinks'); return wl ? e.innerText.replace(wl.innerText, '') : e.innerText; });
 check(await page.getByRole('heading', { name: 'TRI Momentum - Race Day', level: 2 }).isVisible() && await page.getByRole('heading', { name: 'What you get', level: 3 }).isVisible() && await page.getByRole('heading', { name: 'How to get it', level: 3 }).isVisible(), 'The About section has its h2 and its What you get and How to get it h3s');
 check(/gut/.test(aboutText) && /sweat/.test(aboutText) && /range/.test(aboutText) && /PDF/.test(aboutText) && /not medical advice/i.test(aboutText) && !/checked|Countdown|Debrief|fuel|standard|Resend|Strava|Garmin/i.test(aboutText), 'The About section says what the plan does and keeps to the spec (no promise of Countdown or Debrief, no brand, nothing called checked)');
 check((await topOf(page.getByText('Free. No account needed.'))) < (await topOf(page.locator('#about'))) && (await guides.evaluate((e) => !!e.closest('#about'))), 'S0 puts the About section under the note, with the guides in it');
@@ -275,7 +277,7 @@ check((await guides.getByRole('link').count()) === 2 && (await guides.getByRole(
 // leaves the page.
 {
   const pl = page.locator('section.plinks');
-  const wl = pl.getByRole('link', { name: /70\.3 Rehearsal Workbook/ });
+  const wl = pl.getByRole('link', { name: /70\.3 Fuel Rehearsal Workbook/ });
   check((await pl.count()) === 1 && (await pl.getByRole('heading', { name: 'More from TRI Momentum', level: 3 }).count()) === 1 && (await pl.evaluate((e) => e.closest('.sf-col') === document.querySelector('section.tlinks').closest('.sf-col') && e.previousElementSibling === document.querySelector('section.tlinks'))), 'S0 has a "More from TRI Momentum" section straight under the truisms, in the same footer column');
   check((await wl.count()) === 1 && (await wl.getAttribute('href')) === 'https://jthoyer.gumroad.com/l/FuelRehearsal' && (await wl.getAttribute('target')) === '_blank' && /noopener/.test(await wl.getAttribute('rel')) && /On Gumroad/.test(await wl.innerText()) && (await wl.evaluate((e) => e.getBoundingClientRect().height >= 44)), 'The workbook link goes to the Gumroad page in a new tab with noopener, says On Gumroad and is at least 44 px high');
 }
