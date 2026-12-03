@@ -444,17 +444,21 @@
       })));
   }
 
-  // The workbook, under the truisms in the same footer column (3 Dec 2026, criterion 37): a heading and one plain link to the
-  // owner's paid 70.3 Fuel Rehearsal Workbook, sold on Gumroad. Not a request: the app sends nothing when it shows or when it is
+  // The owner's two paid products, under the truisms in the same footer column (3 Dec 2026, criterion 37): a heading and two plain
+  // links, the 70.3 Fuel Rehearsal Workbook and the Race Weekend Operations Pack (PACK_URL, also on the race card), both sold on Gumroad. Not a request: the app sends nothing when it shows or when it is
   // tapped, no count is kept, and nothing from the plan goes in the link. It opens in a new tab and says "On Gumroad", so nobody
   // takes it for part of this free app. Fixed words only.
   var WORKBOOK_URL = 'https://jthoyer.gumroad.com/l/FuelRehearsal';
   function workbookLinks() {
     return h('section', { class: 'plinks', 'aria-label': 'More from TRI Momentum' },
       h('h3', null, 'More from TRI Momentum'),
-      h('ul', null, h('li', null,
-        h('a', { href: WORKBOOK_URL, target: '_blank', rel: 'noopener' },
-          '70.3 Fuel Rehearsal Workbook', h('span', { class: 'tag' }, 'On Gumroad'), h('span', { class: 'sr-only' }, ' (opens in a new tab)')))));
+      h('ul', null,
+        h('li', null,
+          h('a', { href: WORKBOOK_URL, target: '_blank', rel: 'noopener' },
+            '70.3 Fuel Rehearsal Workbook', h('span', { class: 'tag' }, 'On Gumroad'), h('span', { class: 'sr-only' }, ' (opens in a new tab)'))),
+        h('li', null,
+          h('a', { href: PACK_URL, target: '_blank', rel: 'noopener' },
+            'Race Weekend Operations Pack', h('span', { class: 'tag' }, 'On Gumroad'), h('span', { class: 'sr-only' }, ' (opens in a new tab)')))));
   }
 
   // One of the four steps, as on the front page and the coming-back screen.
