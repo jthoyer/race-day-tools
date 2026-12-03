@@ -1484,6 +1484,13 @@ p.notice.go {
   font: 600 16px/1.25 var(--display);
   overflow-wrap: anywhere;
 }
+/* The three link-section headings (Guides, Truisms, More from TRI Momentum) are yellow like the h2 above (owner, 3 Dec 2026).
+   What you get and How to get it stay white. */
+.sitefoot .guides h3,
+.sitefoot .tlinks h3,
+.sitefoot .plinks h3 {
+  color: var(--accent);
+}
 .sitefoot p,
 .sitefoot li {
   margin: 0;
