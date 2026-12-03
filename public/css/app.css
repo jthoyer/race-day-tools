@@ -699,15 +699,17 @@ details.test p {
   font-weight: 600;
   font-size: 14px;
 }
-/* The guides, the truisms and the workbook links, in the footer: plain links, so "Get started" stays the one yellow action. */
+/* The guides, the truisms, the race day link and the workbook links, in the footer: plain links, so "Get started" stays the one yellow action. */
 .guides,
 .tlinks,
+.rlinks,
 .plinks {
   display: grid;
   gap: 2px;
 }
 .guides ul,
 .tlinks ul,
+.rlinks ul,
 .plinks ul {
   margin: 0;
   padding: 0;
@@ -715,11 +717,13 @@ details.test p {
 }
 .guides .tag,
 .tlinks .tag,
+.rlinks .tag,
 .plinks .tag {
   align-self: center;
 }
 .guides a,
 .tlinks a,
+.rlinks a,
 .plinks a {
   display: flex;
   align-items: center;
@@ -1484,10 +1488,11 @@ p.notice.go {
   font: 600 16px/1.25 var(--display);
   overflow-wrap: anywhere;
 }
-/* The three link-section headings (Guides, Truisms, More from TRI Momentum) are yellow like the h2 above (owner, 3 Dec 2026).
+/* The four link-section headings (Guides, Truisms, Race day, More from TRI Momentum) are yellow like the h2 above (owner, 3 Dec 2026).
    What you get and How to get it stay white. */
 .sitefoot .guides h3,
 .sitefoot .tlinks h3,
+.sitefoot .rlinks h3,
 .sitefoot .plinks h3 {
   color: var(--accent);
 }
@@ -1517,11 +1522,13 @@ p.notice.go {
 }
 .sitefoot .guides ul,
 .sitefoot .tlinks ul,
+.sitefoot .rlinks ul,
 .sitefoot .plinks ul {
   padding: 0;
   gap: 0;
 }
 .sitefoot .tlinks,
+.sitefoot .rlinks,
 .sitefoot .plinks {
   margin-top: 24px;
 }
