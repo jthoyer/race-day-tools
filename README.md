@@ -23,6 +23,19 @@ npm run smoke        # walks the whole journey in Chromium at phone size (needs 
 
 Set `SHOTS=some/dir` before `npm run smoke` to save a screenshot of every screen.
 
+## Race day pages (3 December 2026)
+
+Ten crawlable pages, one per race, at `/races/<slug>/`, plus a hub at `/races/`: IRONMAN Australia, IRONMAN 70.3 Port Macquarie, IRONMAN Cairns, IRONMAN 70.3 Cairns, IRONMAN New Zealand, IRONMAN 70.3 Melbourne, IRONMAN 70.3 Geelong, IRONMAN 70.3 Sunshine Coast, IRONMAN 70.3 Western Sydney and Noosa Triathlon.
+
+- Each page is plain HTML with no script at all: no `<script src>`, and the only `<script>` is the JSON-LD block. It renders with JavaScript off, carries the app's content policy, and asks no other host for anything.
+- Every organiser fact (date, venue, course, cut-offs, start format, recent weather) sits in the facts list with a numbered source and the date checked. Each page also lists what it does **not** assert, because the organiser has not published it. Nothing is filled in with a plausible guess.
+- Each page carries one CTA to the Race Weekend pack on Gumroad, tagged `?ref=races-<slug>`, and one to the free planner. The pack is described as a paid template, not part of the planner.
+- The pages link to the hub and to every other race, and the hub links to all ten. `public/sitemap.xml` lists the ten, the hub, the app, both guides and both truisms pages; `public/robots.txt` points to it.
+- No page carries a pacing or fuelling range. Those stay in `pace.js` and `fuel.js`, and the pages send the reader to the planner for them.
+- The pages are generated from `content/races/*.js` by `npm run build:races`, and the generated HTML is committed. The site still has no build step: the script is a maintenance tool, and `public/` is the published tree. To add a race, add one file in `content/races/`, add it to `content/races/index.js`, and run the script; the sitemap, the hub and the tests all read that list.
+- The source of each fact is the organiser's own race page or course page. The ten were chosen for the product's home market: nine IRONMAN or 70.3 races in Australia and New Zealand, plus Noosa. Adding a different race is a content change, not a code change.
+- The publication runbook, including Search Console submission and the re-check date, is in [docs/race-pages.md](docs/race-pages.md).
+
 ## Look
 
 The app uses the same design tokens as the Balance Tri Club apps, so it feels familiar to club members. It shares only the look: no sign-in, data or club branding. The tokens live in `public/css/app.css`.
@@ -56,7 +69,7 @@ The app uses the same design tokens as the Balance Tri Club apps, so it feels fa
 
 ## Hosting
 
-**Cloudflare Pages:** https://race.trimomentum.com. The Pages project is `race-day-tools`, built from `main`, output folder `public`, no build command. Read from the Cloudflare account on 16 November 2026.
+**Cloudflare Pages:** https://race.trimomentum.com. The Pages project is `race-day-tools`, built from `main`, output folder `public`, no build command. Read from the Cloudflare account on 16 November 2026. `public/sitemap.xml` and `public/robots.txt` are served from the same folder; the canonical host in every race page is `https://race.trimomentum.com`.
 
 **GitHub Pages, the old copy:** https://jthoyer.github.io/race-day-tools/ still publishes (it answered on 16 November 2026). Step 11 of the host move retires it.
 
@@ -120,6 +133,11 @@ Branches, checks, the safety rules and the policy on AI agents are in [CONTRIBUT
 | `functions/api/event.js` | The third server function. Takes `{ kind, key }`, checks both against fixed lists, and adds one to a daily row in D1 (`env.STATS`). Stores no id and no address; logs only a status code and a count. Runs only on Cloudflare. |
 | `functions/api/send.js` | A server function (a Cloudflare Pages Function). Takes `{ email, pdf }`, checks them, and sends one email with the PDF through Resend. Stores nothing durable (the limiter keeps hashes of the address and visitor in memory only); logs only a status code and a count. Runs only on Cloudflare; the key and sender come from its environment. |
 | `functions/api/feedback.js` | The second server function. Takes `{ message, email, page, website }`, checks them, and sends one plain-text email to the address in `FEEDBACK_TO`, with the sender's address as Reply-To when given. Own limiter, apart from `send.js`. Stores nothing durable; logs only a status code and a count. Runs only on Cloudflare; the key, sender and recipient come from its environment. |
+| `content/races/` | The ten race pages' facts and copy, one plain CommonJS file per race. Not published: the build script reads it. |
+| `scripts/build-race-pages.mjs` | Builds `public/races/`, `sitemap.xml` and `robots.txt` from `content/races/`. Run with `npm run build:races`; the output is committed. |
+| `public/races/` | The ten static race-day pages and the hub. No script, no other host, every organiser fact sourced and dated. |
+| `public/css/races.css` | The one stylesheet the race pages add. App tokens only, no media or print rule, no outside file. |
+| `public/sitemap.xml`, `public/robots.txt` | The crawlable index for the ten pages, the hub and the main pages, and the robots file that points to it. |
 | `public/truisms/` | The truism cards: one static page for each graphic of the Race-Day Blueprint wiki, D01 to D14 (84). Every card is a square, with two to five stat cards. A card is one rule on one card, in the owner's words. No script, image or link, and no request of its own. Each loads `css/truisms.css` and nothing else. `index.html` lists every card by topic, in the app's look: every topic, D01 to D14, as a grid of tiles that link to each card, with a search box, topic chips and a filter for the cards that have research notes (18 Nov 2026). The footer of every app screen links to it, and to the research notes, under a Truisms heading beside the guides. `research/index.html` holds the research notes: one card for each of 16 truisms, with the mechanism, the numbers on the card, a source, what the study did, a check and the race-day use. Each source PubMed could hold was checked there on 18 November 2026 and is tagged paper exists, closest paper or not confirmed (two of the six not confirmed are a book and an engineering paper that PubMed does not hold); a match shows only that the paper exists, and every figure stays UNCHECKED. The two pages link to each other, and a tile links to its note. |
 | `public/css/truisms.css` | The one stylesheet the cards share. From 1024 px wide up a card is the 1024 by 1024 square the owner drew, scaled to the page and never larger. Narrower, the type stops shrinking at 14 px or more, a long card grows taller than a square, and under 560 px each stat card stacks its figure under its words. It uses container query units and no `@media` rule. Outfit comes from `public/fonts/`. |
 | `public/css/truism-grid.css` | The tiles of the grid on `public/truisms/index.html`: the card blue, lime and lavender, a 220 px minimum, no `@media` rule, plus the page switch, counts and filter bar both truisms pages share. Loaded by the index and the research page only. Keeps the owner's card colours out of `css/app.css`. |
