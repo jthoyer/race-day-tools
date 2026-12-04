@@ -1416,7 +1416,8 @@
   function fuelBeforeServings(r) {
     var b = r && r.fuel && r.fuel.bike;
     if (!b) return false;
-    var hadDrink = !!(b.drink || (r.fuel.carry && r.fuel.carry.drink));
+    // carry.drink, not bike.drink: a plan saved before RD-005 holds bike.drink 'water' when it had no drink.
+    var hadDrink = !!(r.fuel.carry && r.fuel.carry.drink);
     return hadDrink && !isNum(b.drinkServings);
   }
   function fuelStale(r) {

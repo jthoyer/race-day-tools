@@ -1074,7 +1074,8 @@ await page.context().close();
 // (criterion 27) must not call it out of date. Only the drink is taken out, in the plan and in its saved inputKey alike.
 const water = JSON.parse(JSON.stringify(fixture));
 water.choice.drink = 'none';
-water.race.fuel.bike.drink = null;
+water.race.fuel.bike.drink = 'water'; // what the old code saved for a plan with no drink
+water.race.fuel.bike.drinkShare = 0;
 water.race.fuel.carry.drink = null;
 const waterKey = JSON.parse(water.race.fuel.inputKey);
 waterKey.drink = null;
