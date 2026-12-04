@@ -735,6 +735,10 @@ await page.evaluate(() => window.scrollTo(0, 0));
 await shot('step3');
 
 // RD-031. Your own gel times: the first, then one every so many minutes. (Gel timing sits below the plan.)
+// The carb mix gate (RD-005) refuses own bike times that take starter products past 60 g/h. A 20 g drink keeps these times
+// near 51 g/h, so this step still tests the timing and not the gate.
+await nutCard.locator('select').nth(1).selectOption('20');
+await settle();
 const suggestedBike = await page.locator('#gel-timing .timing').first().innerText();
 check(/Suggested: \d+:\d\d/.test(suggestedBike), 'Gel timing shows the suggested bike times');
 await page.getByLabel('Bike: first gel at').fill('030');

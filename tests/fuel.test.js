@@ -223,7 +223,8 @@ test('plainName drops a trailing "(typical)" tag from a name saved by an older v
 
 test('your own gel times are used on each leg: first, then every so many minutes, clear of the last 10 minutes (RD-031)', () => {
   // A gut figure of 80: four gels plus the drink come to about 72 g an hour, which 70 would refuse.
-  const p = F.planFuel({ ...base, gut: 80, timing: { bike: { first: 30, every: 40 }, run: { first: 20, every: 30 } } });
+  // A glucose and fructose mix, so the carb mix gate (RD-005) lets the athlete's own times pass 60 g an hour.
+  const p = F.planFuel({ ...base, ...MIX, gut: 80, timing: { bike: { first: 30, every: 40 }, run: { first: 20, every: 30 } } });
   assert.ok(p.ok);
   assert.deepEqual(p.bike.gelTimes, [30, 70, 110, 150]); // 165 min bike: 150 is the last before 155
   assert.deepEqual(p.run.gelTimes, [20, 50, 80]); // 113 min run: 110 would be in the last 10 minutes
@@ -490,5 +491,65 @@ test('the carb mix gate: a blank bike time is still refused, never read as zero 
     const p = F.planFuel({ ...long, bikeMin, gel: MULTI_GEL, drink: MULTI_DRINK });
     assert.equal(p.ok, false, String(bikeMin));
     assert.ok(p.errors.some((e) => e.field === 'bikeMin'));
+  }
+});
+
+// ---------- the carb mix gate and the athlete's own gel times (reviewer finding, 4 Dec 2026) ----------
+// The gut check alone let own bike times carry the plan past 60 g/h with no confirmed mix.
+
+const bikeOwn = (first, every) => ({ bike: { first, every }, run: { first: null, every: null } });
+
+test('own gel times: over 60 g/h on the bike with no confirmed mix are refused, and the suggested times stay', () => {
+  // 7 gels of 25 g in 200 min plus the starter drink is about 89 g/h: under the gut figure of 90, over the gate.
+  const p = F.planFuel({ ...long, timing: bikeOwn(10, 30) });
+  assert.equal(p.timingUsed.bike, false);
+  assert.match(p.timingNote.bike, /glucose and fructose/);
+  assert.ok(p.bike.carbsPerHour <= 60, 'the plan stayed at the gate: ' + p.bike.carbsPerHour);
+  assert.deepEqual(p.bike.gelTimes, p.suggested.bike);
+});
+
+test('own gel times: at or under 60 g/h with no confirmed mix are accepted', () => {
+  const p = F.planFuel({ ...long, timing: bikeOwn(30, 60) });
+  assert.equal(p.timingUsed.bike, true);
+  assert.equal(p.timingNote.bike, '');
+  assert.ok(p.bike.carbsPerHour <= 60);
+});
+
+test('own gel times: a confirmed mix on a long bike leg lets own times pass 60, up to the gut figure and no further', () => {
+  const ok = F.planFuel({ ...long, gel: MULTI_GEL, drink: MULTI_DRINK, timing: bikeOwn(10, 30) });
+  assert.equal(ok.timingUsed.bike, true);
+  assert.ok(ok.bike.carbsPerHour > 60 && ok.bike.carbsPerHour <= 90);
+  const over = F.planFuel({ ...long, gel: MULTI_GEL, drink: MULTI_DRINK, gut: 70, timing: bikeOwn(10, 30) });
+  assert.equal(over.timingUsed.bike, false);
+  assert.match(over.timingNote.bike, /gut figure/);
+  assert.ok(over.bike.carbsPerHour <= 70);
+});
+
+test('own gel times: on a bike leg of 2 h 30 or less they never pass 60, even with a confirmed mix', () => {
+  // 150 min, gut 120, a 40 g gel every 20 min is about 120 g/h before the drink.
+  const big = { ...MULTI_GEL, carbs: 40 };
+  const p = F.planFuel({ ...base, gut: 120, bikeMin: 150, gel: big, drink: null, timing: bikeOwn(10, 20) });
+  assert.equal(p.timingUsed.bike, false);
+  assert.match(p.timingNote.bike, /glucose and fructose/);
+  assert.ok(p.bike.carbsPerHour <= 60);
+});
+
+test('own gel times: with every mix, distance, gut figure, bike time and timing, carbs never pass the gut figure or the gate', () => {
+  const timings = [undefined, bikeOwn(5, 5), bikeOwn(10, 15), bikeOwn(10, 30), bikeOwn(20, 45), bikeOwn(30, 120)];
+  for (const distance of ['sprint', 'standard', '70.3', 'ironman']) {
+    for (const gut of [30, 60, 61, 90, 120]) {
+      for (const bikeMin of [60, 150, 151, 400]) {
+        for (const [gel, drink] of [[GEL, DRINK], [MULTI_GEL, MULTI_DRINK], [MULTI_GEL, null]]) {
+          for (const timing of timings) {
+            const p = F.planFuel({ ...base, distance, gut, bikeMin, gel, drink, timing });
+            assert.ok(p.ok, JSON.stringify(p.errors));
+            const carbs = carbsTaken('bike', p, gel);
+            assert.ok(carbs <= gut + 1e-9, `gut ${gut} bike ${bikeMin} ${JSON.stringify(timing)}: ${carbs}`);
+            const open = bikeMin > 150 && gel.carbType === 'multi' && (!drink || drink.carbType === 'multi');
+            if (!open) assert.ok(carbs <= 60 + 1e-9, `gate ${distance} gut ${gut} bike ${bikeMin} ${JSON.stringify(timing)}: ${carbs}`);
+          }
+        }
+      }
+    }
   }
 });

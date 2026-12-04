@@ -231,8 +231,12 @@
       if (!bikeBad) {
         var ownBike = timesFrom(timing.bike, input.bikeMin);
         var ownBikeCarbs = drinkCarbsH + (ownBike.length * gel.carbs) / bikeH;
+        // The athlete's own times face the mix gate as well as the gut figure (RD-005): they may not take the bike past
+        // MIX_FREE_CARBS unless the gate is open. The distance's own ceiling is not applied to own times, as before.
         if (ownBikeCarbs > gut + 1e-9) {
           bikeBad = 'These times give about ' + Math.ceil(ownBikeCarbs) + ' g of carbs an hour on the bike, over your gut figure of ' + gut + ' g. Space the gels further apart.';
+        } else if (ownBikeCarbs > mixCap + 1e-9) {
+          bikeBad = 'These times give about ' + Math.ceil(ownBikeCarbs) + ' g of carbs an hour on the bike. Over ' + MIX_FREE_CARBS + ' g needs a glucose and fructose mix in every product you use, on a bike leg over 2 h 30. Space the gels further apart.';
         } else { bikeGelTimes = ownBike; timingUsed.bike = true; }
       }
       timingNote.bike = bikeBad;
