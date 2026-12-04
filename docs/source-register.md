@@ -1,0 +1,82 @@
+# Source register: every UNCHECKED range (RD-005, RD-048)
+
+Written 4 December 2026. This page says, for each range marked `UNCHECKED` at the top of `public/js/pace.js` and `public/js/fuel.js`, which named source was read, what it says, what it does not say, and the status.
+
+**Nothing here is marked checked.** Only the owner marks a range checked, against a named source (AGENTS.md). A source that "supports the idea" does not support an exact number. The code is unchanged by this page.
+
+## Sources read in this pass
+
+| Short name | Source | Read how |
+| --- | --- | --- |
+| UCI 2026 | Burke et al. (2026), *UCI Sports Nutrition Project: Position Statement on Nutrition for Cycling*, `doi.org/10.1123/ijsnem.2026-0135`. Read the University of Bath peer-reviewed PDF (10 pages). | Whole text searched for the carbohydrate, fluid and sodium passages; the passages below were read in place. |
+| Wang 2023 | Wang et al. (2023), *Effects of tapering on performance in endurance athletes: a systematic review and meta-analysis*, PLOS ONE 18(5): e0282838. | Read from the journal page at `doi.org/10.1371/journal.pone.0282838`: the abstract and conclusion only. The full tables were not. The figures quoted below ("14 studies", "41 to 60%") are the abstract's. |
+
+What these two say, in their own terms:
+
+- **UCI 2026, carbohydrate for cycling:** 1 to 2.5 h, 30 to 60 g/h. Over 2.5 h, 90 g/h. Above 60 g/h the rider should use specialised products with multiple transportable carbohydrates (glucose and fructose). It is a cycling statement. It says nothing about running.
+- **UCI 2026, fluid:** "According to sweat rates and event characteristics, strategies may range from ad libitum intake to a fluid plan." It does not say a plan is wrong, and it does not give a replacement share.
+- **UCI 2026, sodium:** it discusses sodium for recovery fluids, and for sodium loading and buffering. It gives no hourly sodium target for racing that I found.
+- **Wang 2023:** 14 studies in endurance athletes. Tapers helped time-trial performance. A taper that cut training volume by 41 to 60%, kept intensity and frequency, and lasted 7 days or less, 8 to 14 days, or 15 to 21 days improved time-trial performance. The conclusion is that a taper of up to 21 days, with volume cut progressively by 41 to 60%, is effective. The abstract does **not** name 8 to 14 days as the largest effect. The 29 Nov brief says it does, so that line needs a check against the paper's tables. The studies are not triathlon-distance studies.
+
+## Named in the 29 November brief, not opened in this pass
+
+These are listed so the next pass knows where to look. None was read, so none is cited as support below.
+
+- Wilderness Medical Society EAH guideline, 2019 update (Bennett et al., 2020), `doi.org/10.1016/j.wem.2019.11.003`.
+- Third International EAH Consensus (2015), `doi.org/10.1097/jsm.0000000000000221`.
+- Abbiss et al. (2014), factors influencing pacing in triathlon, PubMed 25258562.
+- Pacing strategies in Sprint, Olympic and half-Ironman triathlons (2015), PubMed 25557388.
+- Burke et al. (2026), *From Metabolism to Medals*, `doi.org/10.1016/j.tjnut.2026.101442`.
+- Jeukendrup (2014), on multiple transportable carbohydrates, named in RD-034.
+- The ACSM position stands on nutrition and on fluid replacement, named in `fuel.js` and RD-048.
+
+The publisher pages for the first two answered 403 from this environment, and PubMed answered with a blocked page. A copy on PubMed Central, or one you supply, would unblock them.
+
+## The register
+
+Status is one of: **UNCHECKED, source read, partial** (a source covers part of the number), **UNCHECKED, no source read**, **UNCHECKED, being retired** (a decision of 4 Dec 2026 removes it; see criterion 39 of `docs/spec.md`), or **UNCHECKED, input limit** (a limit on what can be typed or accepted, not advice). Every row is UNCHECKED.
+
+### fuel.js
+
+| Range | Where | Value | Source read | What it covers | Status |
+| --- | --- | --- | --- | --- | --- |
+| Bike carb ceiling, 70.3 and Ironman | `CARB_CEILING` | 90 g/h | UCI 2026 | 90 g/h over 2.5 h, for cycling, with multiple transportable carbohydrates. It does not cover a bike leg of 2.5 h or less, and a fast 70.3 bike can be under 2.5 h. Without a product-mix check the code allows 90 g/h as a ceiling for any product mix (the gut cap still applies). | UNCHECKED, source read, partial. The mix gate (criterion 39(a)) is built and holds the bike leg to 60 g/h unless the mix is confirmed. |
+| Bike carb ceiling, Olympic and Sprint | `CARB_CEILING` | 60 g/h | UCI 2026 | 60 g/h is the top of the 1 to 2.5 h band. I did not read what it says for events under 1 h. The Sprint row copies Olympic. | UNCHECKED, source read, partial |
+| Mix gate: carbs without a confirmed mix | `MIX_FREE_CARBS` | 60 g/h | UCI 2026 | The top of the 30 to 60 g/h band, and the point above which UCI 2026 says to use glucose and fructose products. | UNCHECKED, source read, partial |
+| Mix gate: long bike leg | `MIX_LONG_BIKE_MIN` | 150 min (2.5 h) | UCI 2026 | The band edge between 1 to 2.5 h and over 2.5 h. UCI 2026 sets it for cycling events, not for a leg of a triathlon, which the statement does not discuss in the passages I read. | UNCHECKED, source read, partial |
+| Run carb ceiling | `CARB_CEILING` | 30 g/h (Olympic, Sprint), 60 g/h (70.3, Ironman) | none | UCI 2026 is a cycling statement and gives no run figure. | UNCHECKED, no source read |
+| Gut figure, low warning | `LOW_GUT` | 30 g/h | none | The athlete's own figure, never worked out by the app. 30 is a warning level with no source. Not marked UNCHECKED in the file. | UNCHECKED, no source read (mark in the file) |
+| Typical sweat rate | `TYPICAL_SWEAT` | 0.6 / 0.8 / 1.1 L/h by heat | none | UCI 2026 says sweat rates vary and can be assessed. It gives no typical figures. | UNCHECKED, no source read |
+| Fluid share and limits | `REPLACE`, `FLUID_FLOOR`, `FLUID_CEILING` | bike 75% of sweat, 0.4 to 1.0 L/h; run 50%, 0.3 to 0.6 | UCI 2026 (silent on a share) | UCI 2026 allows ad libitum drinking or a plan and gives no replacement share. No source read supports 75% or 50%. | UNCHECKED, being retired |
+| Sodium | `SODIUM_PER_L`, `SODIUM_RANGE` | 600 to 800 mg/L, 300 to 1,000 mg/h | UCI 2026 (no target found) | No hourly racing target found in UCI 2026. The EAH sources are not opened. | UNCHECKED, being retired |
+| Bottles | `BOTTLE_L`, `BOTTLES_ON_BIKE` | 0.75 L, 2 | none | Not marked UNCHECKED in the file. Used for the bottle count. | UNCHECKED, being retired (mark in the file until then) |
+| Pre-swim gel | `PRE_SWIM_GEL_MIN` | 15 minutes, optional | none | Printed on the PDF. | UNCHECKED, no source read |
+| Bike and run times we accept | `BIKE_MIN`, `RUN_MIN` | bike 0:20 to 15:00, run 0:15 to 9:00 | not a training claim | Input limits chosen so every pacing result is accepted (a test sweeps them). | UNCHECKED, input limit: not advice, so no training source is needed. Stays marked until the owner decides |
+| Carb list on My products | `CARB_PICK` | 20 to 50 g, 5 g steps | none | A menu of label sizes, not advice. A figure off the list still goes under Other. | UNCHECKED, no source read |
+| Carb loads on the nutrition step | `FUEL_PICK` | gel 20, 25, 30, 40 g; drink 20, 30, 40, 60 g | none | A menu, not advice. | UNCHECKED, no source read |
+| Gel timing limits | `TIMING_EVERY`, `END_GAP` | a gel every 5 to 120 min; none in the last 10 min | none | Input limits. | UNCHECKED, no source read |
+
+### pace.js
+
+| Range | Where | Value | Source read | What it covers | Status |
+| --- | --- | --- | --- | --- | --- |
+| Bike intensity factor | `BIKE_IF` | 70.3 rolling 0.73 to 0.77 (and the other three distances) | none | The 2014 and 2015 triathlon pacing papers are named but not opened. Sprint and Ironman rows are first guesses. | UNCHECKED, no source read |
+| Heat and old-test cuts | `HOT_IF_CUT`, `OLD_TEST_IF_CUT` | 0.02 each | none | | UNCHECKED, no source read |
+| Heart-rate and effort targets | `BIKE_HR`, `RUN_HR`, `EFFORT`, `SPEED_FACTOR` | see file | none | | UNCHECKED, no source read |
+| Run off the bike | `RUN_FACTOR`, `RUN_HEAT` | 70.3 1.08 to 1.13 x threshold; hot +4% | none | | UNCHECKED, no source read |
+| Swim in open water | `SWIM_FACTOR` | 70.3 1.06 to 1.12 x CSS | none | | UNCHECKED, no source read |
+| Bike speed model | `BIKE_MODEL`, `COURSE_TIME` | CdA 0.29, Crr 0.005, rolling +4%, hilly +10% | none | A physics model with assumed constants. | UNCHECKED, no source read |
+| Changeovers | `T1`, `T2` | 70.3 T1 4 to 5, T2 2 to 4 min | none | | UNCHECKED, no source read |
+| Taper guide | `TAPER` | 10, 10, 14, 21 days (Sprint, Olympic, 70.3, Ironman); offered 10, 14, 21; limits 1 to 42 | Wang 2023 | A taper of up to 21 days helped time-trial performance in endurance athletes. It does not validate a rule for each triathlon distance, or the 14 for a 70.3. | UNCHECKED, source read, partial. Keep as an editable starting point |
+
+## What this pass does not do
+
+- It marks no range checked and changes no number.
+- It does not decide whether email stays on. That is a host setting and your decision. The recommendation in RD-048 stands: keep email off while the PDF carries an `UNCHECKED` range.
+- It does not read the WMS or EAH sources. The fluid and sodium decisions of 4 Dec 2026 rest on your agreement, and on the brief of 29 November. They are not yet backed by a source I opened.
+
+## Next, to move a row off UNCHECKED
+
+1. Open the "named, not opened" sources. Add rows to this register as each is read.
+2. For each row you want to mark checked, you name the source and mark it in the code. Not me.
+3. Re-run the README table and the wiki pages so they say the same.

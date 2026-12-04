@@ -15,7 +15,11 @@ const RACE = { name: 'Lakeside Sprint Test', distance: '70.3', date: '2026-12-06
 const example = { distance: '70.3', mode: 'power', css: 105, ftp: 240, ftpRecent: true, runThreshold: 290, weight: 72, course: 'rolling', heat: 'warm' };
 const [GEL, DRINK] = F.DEFAULT_PRODUCTS;
 const pace = P.planPace(example);
-const fuel = F.planFuel({ distance: '70.3', bikeMin: 110, runMin: 45, heat: 'warm', gut: 70, sweat: null, gel: GEL, drink: DRINK });
+const fuelNow = F.planFuel({ distance: '70.3', bikeMin: 110, runMin: 45, heat: 'warm', gut: 70, sweat: null, gel: GEL, drink: DRINK });
+// The sheet only reads a saved plan and does no maths, so these tests use a plan shaped as it was saved before the carb mix
+// gate (RD-005, 4 Dec 2026): a 70 g target, 63 g/hr and two bike gels. planFuel now holds the starter products to 60 g/hr on a
+// bike leg this short (see fuel.test.js, "the carb mix gate"). The PDF text rules under test do not depend on that.
+const fuel = { ...fuelNow, bike: { ...fuelNow.bike, target: 70, mixLimited: false, carbsPerHour: 63, gels: 2, gelTimes: [30, 80] } };
 const input = (over) => ({ race: { ...RACE, pace, fuel }, pace, fuel, fuelStale: false, ...over });
 const texts = (rows) => rows.map((r) => r.text);
 

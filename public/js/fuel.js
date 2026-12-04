@@ -24,6 +24,19 @@
     ironman: { bike: 90, run: 60 }
   };
   var DISTANCE_MESSAGE = 'Pick Sprint, Olympic, 70.3 or Ironman.';
+  // UNCHECKED. The carbohydrate mix gate (RD-005, decided 4 Dec 2026). From the 2026 UCI cycling position statement (Burke et al.,
+  // read 4 Dec 2026): 30-60 g/h for 1-2.5 h, 90 g/h beyond 2.5 h, and above 60 g/h only with products that mix glucose and
+  // fructose. A bike leg may plan above MIX_FREE_CARBS only when it is longer than MIX_LONG_BIKE_MIN minutes AND every
+  // carbohydrate product in the plan is confirmed as a mix. Anything else, including a product with no type, stays at or below it.
+  // It is a bike rule only: that statement is about cycling and gives no run figure. The gut cap still applies on top.
+  var MIX_FREE_CARBS = 60; // g an hour
+  var MIX_LONG_BIKE_MIN = 150; // minutes (2.5 h)
+  // What a product's carbs are made of, from its label: 'multi' (a glucose and fructose mix), 'single' (one sugar) or
+  // 'unknown'. A product with no type, a starter product and one saved before this field existed are all 'unknown'.
+  // Only an exact 'multi' counts as confirmed: a blank or odd value is never read as a mix.
+  function carbTypeOf(p) {
+    return p && p.carbType === 'multi' ? 'multi' : p && p.carbType === 'single' ? 'single' : 'unknown';
+  }
   // UNCHECKED. The bike and run times we accept, in minutes (18 Nov 2026). Wide enough for a fast Sprint and for every time
   // pace.js can produce from the inputs it accepts, so a valid pacing plan is never refused here. The slowest Ironman it can
   // produce is about 14 h on the bike and 8 h 15 on the run (a test sweeps the extremes and fails if these limits fall short).
@@ -183,7 +196,17 @@
 
     // ---- Bike ----
     var bikeH = input.bikeMin / 60;
-    var bikeTarget = Math.min(CARB_CEILING[d].bike, gut);
+    // The mix gate: above MIX_FREE_CARBS only on a long bike leg with every carbohydrate product confirmed as a mix.
+    var mixConfirmed = carbTypeOf(gel) === 'multi' && (!drink || !(drink.carbs > 0) || carbTypeOf(drink) === 'multi');
+    var mixCap = input.bikeMin > MIX_LONG_BIKE_MIN && mixConfirmed ? Infinity : MIX_FREE_CARBS;
+    var bikeTarget = Math.min(CARB_CEILING[d].bike, gut, mixCap);
+    // Say so only when the gate is what holds the target down, not the gut figure or the distance's own ceiling.
+    var mixLimited = Math.min(CARB_CEILING[d].bike, gut) > mixCap;
+    if (mixLimited) {
+      warnings.push(input.bikeMin > MIX_LONG_BIKE_MIN
+        ? 'The plan stays at ' + MIX_FREE_CARBS + ' g an hour on the bike. More than that needs a glucose and fructose mix in every product you use, and yours are not confirmed. If your labels show one, set the carb type under Edit my products.'
+        : 'On a bike leg of 2 h 30 or less, the plan stays at ' + MIX_FREE_CARBS + ' g an hour or below.');
+    }
     var bikeFluid = fluidFor('bike', sweat);
     var drinkCarbsPerL = drink ? (drink.carbs / drink.serveMl) * 1000 : 0;
     var drinkSodiumPerL = drink ? (drink.sodium / drink.serveMl) * 1000 : 0;
@@ -208,8 +231,12 @@
       if (!bikeBad) {
         var ownBike = timesFrom(timing.bike, input.bikeMin);
         var ownBikeCarbs = drinkCarbsH + (ownBike.length * gel.carbs) / bikeH;
+        // The athlete's own times face the mix gate as well as the gut figure (RD-005): they may not take the bike past
+        // MIX_FREE_CARBS unless the gate is open. The distance's own ceiling is not applied to own times, as before.
         if (ownBikeCarbs > gut + 1e-9) {
           bikeBad = 'These times give about ' + Math.ceil(ownBikeCarbs) + ' g of carbs an hour on the bike, over your gut figure of ' + gut + ' g. Space the gels further apart.';
+        } else if (ownBikeCarbs > mixCap + 1e-9) {
+          bikeBad = 'These times give about ' + Math.ceil(ownBikeCarbs) + ' g of carbs an hour on the bike. Over ' + MIX_FREE_CARBS + ' g needs a glucose and fructose mix in every product you use, on a bike leg over 2 h 30. Space the gels further apart.';
         } else { bikeGelTimes = ownBike; timingUsed.bike = true; }
       }
       timingNote.bike = bikeBad;
@@ -270,6 +297,7 @@
       bike: {
         minutes: input.bikeMin,
         target: bikeTarget,
+        mixLimited: mixLimited,
         carbsPerHour: Math.round(bikeCarbsH),
         drinkCarbsPerHour: Math.round(drinkCarbsH),
         fluidPerHour: bikeFluid,
@@ -321,6 +349,9 @@
     GUT_EXPLAIN: GUT_EXPLAIN,
     plainName: plainName,
     CARB_CEILING: CARB_CEILING,
+    MIX_FREE_CARBS: MIX_FREE_CARBS,
+    MIX_LONG_BIKE_MIN: MIX_LONG_BIKE_MIN,
+    carbTypeOf: carbTypeOf,
     DISTANCE_MESSAGE: DISTANCE_MESSAGE,
     TYPICAL_SWEAT: TYPICAL_SWEAT,
     DEFAULT_PRODUCTS: DEFAULT_PRODUCTS,
