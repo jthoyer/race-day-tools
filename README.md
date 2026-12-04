@@ -152,7 +152,7 @@ The maths files work in the browser and in Node, so the tests run with no browse
 ### Safety rules in the code
 
 - Planned carbs never pass the gut figure the athlete enters, on any leg. A drink too strong on its own gets diluted with water.
-- Planned fluid never passes the sweat rate. Drinking more than you sweat is the main cause of exercise-associated hyponatraemia. (Decided 4 Dec 2026, RD-005, not built yet: the app will stop generating a fluid amount, sip schedule, bottle count and sodium target, and gate carbs above 60 g/h on the product mix. The mix gate is built (4 Dec 2026): on the bike, the plan stays at or below 60 g/h unless the leg is over 2.5 h and every product is confirmed as a glucose and fructose mix, and the gut cap still applies. The fluid and sodium parts are not built; until they ship, those rules hold and are tested. See criterion 39 in [docs/spec.md](docs/spec.md).)
+- The plan works out no fluid amount, sip, bottle count or sodium target (decided 4 Dec 2026, RD-005, built 4 Dec 2026). The athlete picks how many servings of the drink an hour they plan on the bike, and only those servings count towards carbs. A drink too strong for the carb limit gets fewer servings, never added water. The sweat rate shows as context, not an intake target, and the plan says to drink to thirst and no more. The mix gate (also built 4 Dec 2026): on the bike, the plan stays at or below 60 g/h unless the leg is over 2.5 h and every product is confirmed as a glucose and fructose mix, and the gut cap still applies. See criterion 39 in [docs/spec.md](docs/spec.md).
 - Finish times are always a range, and the leg times always add up to it, with the athlete's own T1 and T2 too.
 - Gel times the athlete sets are refused if they would pass the gut figure. The suggested times stay.
 - "Not medical advice" appears beside every plan.
@@ -176,8 +176,7 @@ All of these sit at the top of `pace.js` and `fuel.js`, each marked `UNCHECKED`.
 | Carb ceilings | `CARB_CEILING` | 70.3: bike 90, run 60 g/h; Olympic: 60, 30; Sprint: 60, 30 (copied from Olympic); Ironman: 90, 60 (copied from 70.3) |
 | Bike and run times we accept | `BIKE_MIN`, `RUN_MIN` | bike 0:20–15:00, run 0:15–9:00 (wide enough for a fast Sprint and for every time pacing can hand over, which for a very slow Ironman is about 14 h and 8 h 15) |
 | Typical sweat rate | `TYPICAL_SWEAT` | 0.6 / 0.8 / 1.1 L/h by heat |
-| Fluid share and limits (being retired, criterion 39) | `REPLACE`, `FLUID_FLOOR`, `FLUID_CEILING` | bike 75% of sweat, 0.4–1.0 L/h |
-| Sodium (being retired, criterion 39) | `SODIUM_PER_L`, `SODIUM_RANGE` | 600–800 mg/L, 300–1,000 mg/h |
+| Bike drink servings an hour (input limit, built 4 Dec 2026) | `DRINK_SERVINGS` | 0 to 4 in halves, starting at 1 |
 | Gel timing limits | `TIMING_EVERY`, `END_GAP` | a gel every 5–120 min; none in the last 10 min of a leg |
 | Carb list on My products | `CARB_PICK` | 20–50 g in 5 g steps (a figure off the list goes under Other) |
 

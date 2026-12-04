@@ -122,7 +122,7 @@
       out.bike = {
         value: bikeValue, unit: bikeUnit,
         carbs: B && isNum(B.carbsPerHour) ? B.carbsPerHour + ' g/hr' : '',
-        note: B && isNum(B.sipMl) ? 'Sip ~' + B.sipMl + ' ml every 15 min' : '',
+        note: B && isNum(B.drinkServings) && B.drinkServings > 0 && B.drink ? 'Drink: ' + B.drinkServings + (B.drinkServings === 1 ? ' serving' : ' servings') + ' an hour' : '',
         gels: bc
       };
       if (showsKm(bc)) out.kmNote = true;

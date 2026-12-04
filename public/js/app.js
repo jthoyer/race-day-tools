@@ -511,7 +511,7 @@
   // redraw never touches it. Fixed words only.
   function siteFooter() {
     var gets = ['Pace targets for the swim, bike and run, with your finish time as a range.',
-      'A nutrition plan with gel times for the bike and the run. It never plans more carbs per hour than your gut handles, or more fluid than you sweat.',
+      'A nutrition plan with gel times for the bike and the run. It never plans more carbs per hour than your gut handles. It plans no fluid amount, and you pick your drink servings.',
       'One race card that puts both plans on a single page.'];
     var top = h('section', { class: 'sitefoot', id: 'about', 'aria-labelledby': 'about-h' },
       h('div', { class: 'sf-in' },
@@ -588,7 +588,7 @@
       stepItem(3, STEP_NAMES[2], {
         state: done.nutrition ? 'done' : nextStep === 3 ? 'now' : 'todo',
         desc: done.nutrition ? (ownSweatBad() || fuelStale(r) ? [fuelStale(r) ? OUT_OF_DATE : '', ownSweatBad() ? SWEAT_NEEDED : ''].filter(Boolean).join('. ') : 'Bike ' + f.bike.carbsPerHour + ' g/hr · run ' + f.run.carbsPerHour + ' g/hr')
-          : nextStep === 3 ? 'Next: check your gut figure and pick your carbs' : 'Carbs, fluid and sodium per leg',
+          : nextStep === 3 ? 'Next: check your gut figure and pick your carbs' : 'Carbs and gel times per leg',
         link: done.nutrition ? ['#/fuel', 'Edit'] : null
       }),
       stepItem(4, STEP_NAMES[3], {
@@ -1143,7 +1143,7 @@
     } else {
       nutSec = h('section', { class: 'sec' },
         h('div', { class: 'sechead' }, h('p', { class: 'label' }, 'Nutrition'), h('a', { href: '#/fuel' }, 'Step 3')),
-        p && r.splits ? h('p', null, 'Uses your splits: bike about ' + T.fmtHM(r.splits.bike) + ', run about ' + T.fmtHM(r.splits.run) + '.') : h('p', { class: 'small' }, 'Carbs, fluid and sodium per leg.'));
+        p && r.splits ? h('p', null, 'Uses your splits: bike about ' + T.fmtHM(r.splits.bike) + ', run about ' + T.fmtHM(r.splits.run) + '.') : h('p', { class: 'small' }, 'Carbs and gel times per leg.'));
     }
     return h('article', { class: 'racecard' }, heroBand(r), paceSec, nutSec);
   }
@@ -1277,17 +1277,18 @@
   // Both read through plainName, so a plan saved before the " (typical)" tag was dropped shows the plain name.
   function gelName(f) { return RD.fuel.plainName(f.carry && f.carry.gelName) || 'gel or chews'; }
   function drinkName(f) { return f.carry && f.carry.drink ? RD.fuel.plainName(f.carry.drink) : null; }
-  // What the bike bottle holds: water, the drink on its own, or the drink mixed with water.
-  function bottleKind(f) {
-    var dn = drinkName(f);
-    var share = f.bike.drinkShare;
-    return !dn || !(share > 0) ? 'water' : share < 1 ? 'both' : 'drink';
-  }
   function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
-  function sipKind(f) {
-    var k = bottleKind(f);
-    return k === 'water' ? 'water' : k === 'both' ? drinkName(f) + ' and water' : drinkName(f);
+  // The drink servings an hour on the bike, as words. A plan saved before the servings existed holds no figure, so it
+  // shows the drink's name alone and never a made-up count (RD-005).
+  function servingsText(n) { return n + (n === 1 ? ' serving' : ' servings'); }
+  function drinkLine(f) {
+    var dn = drinkName(f);
+    if (!dn) return '';
+    var n = f.bike.drinkServings;
+    if (!isNum(n)) return 'Drink: ' + dn;
+    return n > 0 ? 'Drink: ' + servingsText(n) + ' of ' + dn + ' an hour' : 'Drink: none planned. ' + cap(dn) + ' is in your plan at 0 servings.';
   }
+  var THIRST_LINE = 'Drink to thirst. Do not drink more than thirst asks for.';
   // One leg of the nutrition plan as a card (step 3 and the race card): the leg and its carbs an hour, the drink line on
   // the bike, then each gel as a row with its time first and large and its km on the right (RD-025), then the bottles,
   // sodium and top-up lines. The words match the old plan rows.
@@ -1296,10 +1297,7 @@
     var gel = cap(gelName(f));
     var kids = [h('header', null, h('h3', null, name), h('span', { class: 'badge' }, L.carbsPerHour + ' g/hr'))];
     function line(text) { kids.push(h('p', { class: 'tlline' }, text)); }
-    if (leg === 'bike') {
-      line(cap(sipKind(f)) + ': about ' + L.sipMl + ' ml every 15 min');
-      if (bottleKind(f) === 'both') line('Mix: ' + Math.round(L.drinkShare * 100) + '% ' + drinkName(f) + ', the rest water');
-    }
+    if (leg === 'bike' && drinkLine(f)) line(drinkLine(f));
     if (L.gels) {
       L.gelTimes.forEach(function (t) {
         var k = kmOf(f, leg, t);
@@ -1308,13 +1306,10 @@
     } else {
       line(leg === 'bike' ? 'No gels needed: the drink covers it' : 'No gels needed; sports drink at aid stations if you want it.');
     }
-    if (leg === 'run') {
-      line('Water at each aid station');
-      if (isNum(L.fluidPerHour)) line('A few sips: about ' + Math.round(L.fluidPerHour * 1000) + ' ml an hour');
-    }
-    if (leg === 'bike' && isNum(L.bottlesAtStart)) line('Bottles: start with ' + L.bottlesAtStart + (L.refills ? '; pick up ' + L.refills + ' more at aid stations' : ''));
-    if (isNum(L.sodiumTarget) && isNum(L.sodiumFromProducts)) line('Sodium: ~' + L.sodiumTarget + ' mg/hr (' + L.sodiumFromProducts + ' from your ' + (leg === 'bike' ? 'products' : 'gels') + ')');
-    if (L.sodiumShort) line('Top up: ~' + L.sodiumShort + ' mg/hr more' + (leg === 'bike' ? ': a salt capsule or salty snack you have tried' : ', or cola or sports drink at aid stations'));
+    if (leg === 'run') line('Water at each aid station');
+    line(THIRST_LINE);
+    // Sodium on the labels of the products in the plan: product information, not a target (RD-005).
+    if (isNum(L.sodiumFromProducts) && L.sodiumFromProducts > 0) line('Sodium on your product labels: about ' + L.sodiumFromProducts + ' mg an hour. This is product information, not a target.');
     return h('div', { class: 'tl' }, kids);
   }
   // One go-by-the-clock note for the whole plan, whenever any km shows. The text is KM_NOTE in pace.js. Its first
@@ -1386,6 +1381,9 @@
       var every = unreadable('choice.timing.' + leg + '.every') ? null : t.every;
       return { first: first == null ? null : first, every: every == null ? null : every };
     }
+    // The drink servings an hour (RD-005) join the input only when picked, so a plan saved before this existed is not
+    // called out of date for that alone. A blank pick is "not picked", never zero servings.
+    if (drink && isNum(S.choice.drinkServings)) input.drinkServings = S.choice.drinkServings;
     var ownBike = own('bike');
     var ownRun = own('run');
     if (RD.fuel.hasTiming(ownBike) || RD.fuel.hasTiming(ownRun)) input.timing = { bike: ownBike, run: ownRun };
@@ -1541,11 +1539,23 @@
           }),
           h('option', { value: 'none', selected: !drink ? 'selected' : null }, 'Water only')));
     }
+    // How many servings of the drink an hour on the bike. The athlete picks it; the app works out no fluid amount (RD-005).
+    // A strong drink is held to the carb limit by planning fewer servings, never by adding water.
+    var servingsSelect = null;
+    if (drink) {
+      var chosenServ = isNum(S.choice.drinkServings) ? S.choice.drinkServings : RD.fuel.DRINK_SERVINGS.start;
+      var servOpts = [];
+      for (var sv = RD.fuel.DRINK_SERVINGS.min; sv <= RD.fuel.DRINK_SERVINGS.max + 1e-9; sv += RD.fuel.DRINK_SERVINGS.step) servOpts.push(sv);
+      servingsSelect = h('label', { class: 'field' }, 'Bike drink servings an hour',
+        h('select', { onchange: function (e) { set('choice.drinkServings', Number(e.target.value)); refresh(); } },
+          servOpts.map(function (n) { return h('option', { value: String(n), selected: n === chosenServ ? 'selected' : null }, String(n)); })));
+    }
     var productsBox = h('section', { class: 'card' },
       h('div', { class: 'sechead' }, h('p', { class: 'label' }, 'Your nutrition'), h('a', { href: '#/products' }, 'Edit my products')),
       h('div', { class: 'two' },
         gel ? carbPick('gel', 'Gel or chew, carbs per serve', gel, 'gelCarbs') : null,
         drinkSelect),
+      servingsSelect,
       // Says what the choice does, right under the choice, with the carbs per serve the plan will use.
       h('p', { class: 'help' }, RD.fuel.describeProducts(gel, drink)),
       starter ? h('p', { class: 'help' }, 'These are generic starter products, not a brand. Add the ones you race with under Edit my products.') : null,
@@ -1648,8 +1658,7 @@
     var n = p.bike.gels + p.run.gels;
     var chew = gel && gel.kind === 'chew';
     var what = chew ? (n === 1 ? 'serving of chews' : 'servings of chews') : n === 1 ? 'gel' : 'gels';
-    var bottle = bottleKind(p);
-    var bike = bottle === 'water' ? 'water' : bottle === 'both' ? 'a drink and water' : 'a drink';
+    var bike = drinkName(p) && !(p.bike.drinkServings === 0) ? 'a drink' : 'water';
     return (n > 0 ? n : 'No') + ' ' + what + ', ' + bike + ' on the bike, water on the run.';
   }
   function nutritionPlan(p, gel) {
@@ -1668,9 +1677,9 @@
   function capNote(p) {
     return h('div', { class: 'info warn' },
       h('div', null,
-        h('p', null, 'Capped at what your gut has trained: ' + p.gut + ' g an hour. Fluid stays under your ' + (p.sweatTypical ? 'typical ' : '') + 'sweat rate of ' + p.sweat + ' L an hour.'),
+        h('p', null, 'Capped at what your gut has trained: ' + p.gut + ' g an hour. Your ' + (p.sweatTypical ? 'typical ' : '') + 'sweat rate is ' + p.sweat + ' L an hour. It is context, not an intake target.'),
         p.warnings.length ? h('ul', null, p.warnings.map(function (w) { return h('li', null, w); })) : null,
-        h('p', null, h('b', null, 'Typical ranges, not medical advice.'), ' Practise this plan in training first. Never drink more than you sweat.')));
+        h('p', null, h('b', null, 'Typical ranges, not medical advice.'), ' Practise this plan in training first. Drink to thirst, and no more than thirst asks for.')));
   }
   // The packing list. It lives in the "Your fuel" card, under the choice that changes it.
   function carryList(p) {
@@ -1679,8 +1688,7 @@
       h('ul', { class: 'carry' },
         h('li', null, p.carry.bikeGels + ' × ' + gelName(p) + ' on the bike'),
         h('li', null, p.carry.runGels + ' × ' + gelName(p) + ' for the run (T2 bag or race belt)'),
-        h('li', null, p.carry.bottles + ' bottle' + (p.carry.bottles > 1 ? 's' : '') + (drinkName(p) && p.bike.drinkShare > 0 ? ' (' + drinkName(p) + (p.bike.drinkShare < 1 ? ' and water' : '') + ')' : ' of water')),
-        p.bike.sodiumShort || p.run.sodiumShort ? h('li', null, 'Salt capsules or a salty snack you have tried in training') : null));
+        drinkName(p) ? h('li', null, (isNum(p.bike.drinkServings) ? servingsText(p.bike.drinkServings) + ' an hour of ' : '') + drinkName(p) + ' for the bike') : null));
   }
 
   // ---------- products ----------

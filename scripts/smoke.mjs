@@ -234,7 +234,7 @@ check(await page.locator('#about details.sf-about').evaluate((e) => e.open), '"L
 // The workbook link carries the product's own name, with "fuel" in it (criterion 37): the About words are read without it.
 const aboutText = await page.locator('#about').evaluate((e) => { const wl = e.querySelector('.plinks'); return (wl ? e.innerText.replace(wl.innerText, '') : e.innerText) + ' ' + document.querySelector('.sf-end').innerText; });
 check(await page.getByRole('heading', { name: 'TRI Momentum - Race Day', level: 2 }).isVisible() && await page.getByRole('heading', { name: 'What you get', level: 3 }).isVisible() && await page.getByRole('heading', { name: 'How to get it', level: 3 }).isVisible(), 'The About section has its h2 and its What you get and How to get it h3s');
-check(/gut/.test(aboutText) && /sweat/.test(aboutText) && /range/.test(aboutText) && /PDF/.test(aboutText) && /not medical advice/i.test(aboutText) && !/checked|Countdown|Debrief|fuel|standard|Resend|Strava|Garmin/i.test(aboutText), 'The About section says what the plan does and keeps to the spec (no promise of Countdown or Debrief, no brand, nothing called checked)');
+check(/gut/.test(aboutText) && /no fluid amount/.test(aboutText) && /range/.test(aboutText) && /PDF/.test(aboutText) && /not medical advice/i.test(aboutText) && !/checked|Countdown|Debrief|fuel|standard|Resend|Strava|Garmin/i.test(aboutText), 'The About section says what the plan does and keeps to the spec (no promise of Countdown or Debrief, no brand, nothing called checked)');
 check((await topOf(page.getByText('Free. No account needed.'))) < (await topOf(page.locator('#about'))) && (await guides.evaluate((e) => !!e.closest('#about'))), 'S0 puts the About section under the note, with the guides in it');
 await page.locator('#about a.sf-top').click();
 check((await page.evaluate(() => window.scrollY)) === 0 && (await page.evaluate(() => document.activeElement.tagName)) === 'H1', '"Back to the top" returns to the top and focuses the heading');
@@ -645,7 +645,7 @@ check((await sweatBox.getAttribute('aria-invalid')) === 'true' && (await planGon
 await sweatBox.fill('0.9');
 await settle();
 check((await sweatBox.getAttribute('aria-invalid')) === null && (await page.locator('.tl').count()) === 2 && (await store()).details.sweat === 0.9, 'An own sweat rate of 0.9 is used');
-check(/sweat rate of 0\.9 L an hour/.test(await appText()) && !/typical sweat rate/.test(await page.locator('.info.warn').last().innerText()), 'The cap note names the rate that was typed');
+check(/sweat rate is 0\.9 L an hour\. It is context, not an intake target/.test(await appText()) && !/typical sweat rate/.test(await page.locator('.info.warn').last().innerText()), 'The cap note names the rate that was typed');
 // Heat stays on step 3, and changes the typical line.
 await page.getByRole('button', { name: 'I know mine' }).waitFor();
 await page.getByRole('button', { name: /Hot/ }).click();
@@ -688,8 +688,8 @@ check(!!sm && Number(sm[1]) === rowsN && rowsN > 0, `The summary line "${summary
 const bikeCard = page.locator('.tl').nth(0);
 const runCard = page.locator('.tl').nth(1);
 check(/^Bike\s+\d+ g\/hr/.test((await bikeCard.locator('header').innerText()).replace(/\s+/g, ' ')) && /^Run\s+\d+ g\/hr/.test((await runCard.locator('header').innerText()).replace(/\s+/g, ' ')), 'Each leg card has its name and a g/hr chip');
-check(/^(Sports drink( and water)?|Water): about \d+ ml every 15 min$/.test((await bikeCard.locator('.tlline').first().innerText()).trim()), 'The bike card has the drink line "<what is in the bottle>: about <n> ml every 15 min"');
-check(!/\(typical\)/i.test(fuelText) && /Water at each aid station/.test(await runCard.innerText()) && /Bottles: start with/.test(await bikeCard.innerText()) && /Sodium: ~\d+ mg\/hr/.test(await bikeCard.innerText()) && /Sodium: ~\d+ mg\/hr/.test(await runCard.innerText()), 'Leg cards keep the water line, bottles and sodium lines, and no "(typical)"');
+check(/^Drink: \d+(\.5)? servings? of Sports drink an hour$/.test((await bikeCard.locator('.tlline').first().innerText()).trim()), 'The bike card has the drink line "Drink: <n> servings of <drink> an hour", and no ml figure');
+check(!/\(typical\)/i.test(fuelText) && /Water at each aid station/.test(await runCard.innerText()) && /Drink to thirst\. Do not drink more than thirst asks for\./.test(await bikeCard.innerText()) && /Drink to thirst\./.test(await runCard.innerText()) && !/Bottles:|Top up:|Sodium: ~| ml /.test((await bikeCard.innerText()) + (await runCard.innerText())) && /Sodium on your product labels: about \d+ mg an hour\. This is product information, not a target\./.test(await bikeCard.innerText()), 'Leg cards keep the water line and the thirst line, show label sodium as information, and print no bottles, top-up, sodium target or ml figure, and no "(typical)"');
 // RD-025. Each bike gel row has its km, worked out here from the leg time on screen and the 70.3 bike distance (90 km).
 const bikeLegMin = Number(bikeTile.split(':')[0]) * 60 + Number(bikeTile.split(':')[1]);
 const gelRows = await bikeCard.locator('.tlrow').evaluateAll((els) => els.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
@@ -702,7 +702,7 @@ const kmNote = await page.evaluate(() => RD.pace.KM_NOTE);
 check((await page.locator('p.notice.go').count()) === 1 && noteText === kmNote && (await noteEl.locator('b').innerText()) === 'Go by the clock.', 'One go-by-the-clock note sits under the legs, with the owner\'s words and "Go by the clock." in bold');
 // The "Your nutrition" card: pickers, plan-uses line, starter note, carry list.
 const nutCard = page.locator('section.card', { has: page.getByText('Your nutrition', { exact: true }) });
-check((await nutCard.count()) === 1 && (await nutCard.locator('select').count()) === 2 && (await nutCard.getByText('Carry list', { exact: true }).count()) === 1 && /generic starter products/.test(await nutCard.innerText()) && !/typical/i.test(await nutCard.innerText()) && (await page.getByText('What you use', { exact: true }).count()) === 0, 'One "Your nutrition" card holds both pickers, the starter note and the carry list, and the old "What you use" card is gone');
+check((await nutCard.count()) === 1 && (await nutCard.locator('select').count()) === 3 && (await nutCard.getByText('Carry list', { exact: true }).count()) === 1 && /generic starter products/.test(await nutCard.innerText()) && !/typical/i.test(await nutCard.innerText()) && (await page.getByText('What you use', { exact: true }).count()) === 0, 'One "Your nutrition" card holds the three pickers (gel, drink, drink servings), the starter note and the carry list, and the old "What you use" card is gone');
 const nutTops = [await topOf(nutCard.locator('select').first()), await topOf(nutCard.getByText(/The plan uses /)), await topOf(nutCard.getByText('Carry list', { exact: true }))];
 check(nutTops[0] < nutTops[1] && nutTops[1] < nutTops[2], 'In the Your nutrition card the carb choice comes first, then the "plan uses" line, then the carry list');
 check(/The plan uses Gel at 25g a serve and Sports drink at 30g per 500 ml\./.test(fuelText), 'Step 3 says which gel and drink the plan uses, with their carbs');
@@ -810,7 +810,7 @@ const cardRows = await page.locator('.racecard .tl').first().locator('.tlrow').e
 check(cardRows.length === 3 && /^0:30 Gel ~\d+ km$/.test(cardRows[0]), 'The card has the same leg cards, with your own first gel and its km');
 check((await page.locator('.racecard p.notice.go').count()) === 1 && (await page.locator('.racecard p.notice.go').innerText()).replace(/\s+/g, ' ').trim() === kmNote && (await page.getByRole('link', { name: 'Change gel times' }).isVisible()), 'The card has the go-by-the-clock note once, and "Change gel times"');
 check(await page.getByRole('link', { name: 'Change gel times' }).evaluate((e) => e.getBoundingClientRect().height >= 44), 'The card\'s "Change gel times" link is at least 44 px high');
-check(/^Sports drink( and water)?: about \d+ ml every 15 min$/.test((await page.locator('.racecard .tl .tlline').first().innerText()).trim()), 'The card names the drink in the first line of the bike leg card');
+check(/^Drink: \d+(\.5)? servings? of Sports drink an hour$/.test((await page.locator('.racecard .tl .tlline').first().innerText()).trim()), 'The card names the drink and its servings in the first line of the bike leg card');
 check(!/typical/i.test(card) && !/Countdown|Debrief|Coming later/.test(card) && /not medical advice/i.test(await appText()), 'The card has no "(typical)", no Countdown or Debrief, and says not medical advice');
 check((await page.locator('.btn:not(.ghost)').count()) === 1 && (await page.locator('.btn:not(.ghost)').innerText()).includes('Email my race card') && (await page.getByRole('button', { name: 'Print top-tube card' }).count()) === 0, 'With pacing and nutrition saved, the email button is the one yellow action, and there is no Print button');
 // Spec criterion 36: the race card links to the Gumroad pack as an outline button. A plain link: not clicked here, so no
@@ -997,7 +997,7 @@ const planText = await page.locator('.app').innerText();
 check(/The plan uses Gel at 30g a serve and /.test(planText) && /\bGel\b/.test(await page.locator('.tl .tlrow').first().innerText()), 'The "plan uses" line follows the carbs picked, and the rows still name the gel');
 check((await store()).choice.gelCarbs === 30, 'The picked gel carbs are saved exactly');
 await page.locator('select').nth(1).selectOption({ label: 'Water only' });
-check(/^Water: about \d+ ml every 15 min/.test((await page.locator('.tl').first().locator('.tlline').first().innerText()).trim()) && /with water only\./.test(await page.locator('.app').innerText()), 'Water only shows as water in the bike drink line and in the "plan uses" line');
+check(!/Drink: /.test(await page.locator('.tl').first().innerText()) && /^Drink to thirst/.test((await page.locator('.tl').first().locator('.tlline').first().innerText()).trim()) && /with water only\./.test(await page.locator('.app').innerText()), 'Water only shows no drink line on the bike card, and the "plan uses" line says water only');
 check(/water on the bike, water on the run\.$/.test((await page.locator('h2.planhead + p').innerText()).trim()), 'The summary line says "water on the bike" for water only');
 await page.context().close();
 
