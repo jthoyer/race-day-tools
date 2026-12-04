@@ -152,7 +152,7 @@ The maths files work in the browser and in Node, so the tests run with no browse
 ### Safety rules in the code
 
 - Planned carbs never pass the gut figure the athlete enters, on any leg. A drink too strong on its own gets diluted with water.
-- Planned fluid never passes the sweat rate. Drinking more than you sweat is the main cause of exercise-associated hyponatraemia. (Decided 4 Dec 2026, RD-005, not built yet: the app will stop generating a fluid amount, sip schedule, bottle count and sodium target, and will gate carbs above 60 g/h on the product mix. See criterion 39 in [docs/spec.md](docs/spec.md). Until it ships, this rule holds and is tested.)
+- Planned fluid never passes the sweat rate. Drinking more than you sweat is the main cause of exercise-associated hyponatraemia. (Decided 4 Dec 2026, RD-005, not built yet: the app will stop generating a fluid amount, sip schedule, bottle count and sodium target, and gate carbs above 60 g/h on the product mix. The mix gate is built (4 Dec 2026): on the bike, the plan stays at or below 60 g/h unless the leg is over 2.5 h and every product is confirmed as a glucose and fructose mix, and the gut cap still applies. The fluid and sodium parts are not built; until they ship, those rules hold and are tested. See criterion 39 in [docs/spec.md](docs/spec.md).)
 - Finish times are always a range, and the leg times always add up to it, with the athlete's own T1 and T2 too.
 - Gel times the athlete sets are refused if they would pass the gut figure. The suggested times stay.
 - "Not medical advice" appears beside every plan.
@@ -172,6 +172,7 @@ All of these sit at the top of `pace.js` and `fuel.js`, each marked `UNCHECKED`.
 | Changeovers, our guide | `T1`, `T2` | 70.3: T1 4–5, T2 2–4 min; Olympic: T1 2–3, T2 1–2 min (they add up to the old combined 6–9 and 3–5); Sprint: T1 1–2, T2 1–2; Ironman: T1 5–8, T2 3–6 |
 | Taper length | `TAPER` | guide 14 days for a 70.3, 10 for an Olympic or a Sprint, 21 for an Ironman; offered 10, 14, 21; a picked day 1–42 days out |
 | Gel before the swim | `PRE_SWIM_GEL_MIN` | 15 minutes, optional; shown on the race card PDF beside the swim |
+| Carb mix gate (built 4 Dec 2026) | `MIX_FREE_CARBS`, `MIX_LONG_BIKE_MIN` | bike 60 g/h unless the leg is over 150 min and every product is a confirmed glucose and fructose mix |
 | Carb ceilings | `CARB_CEILING` | 70.3: bike 90, run 60 g/h; Olympic: 60, 30; Sprint: 60, 30 (copied from Olympic); Ironman: 90, 60 (copied from 70.3) |
 | Bike and run times we accept | `BIKE_MIN`, `RUN_MIN` | bike 0:20–15:00, run 0:15–9:00 (wide enough for a fast Sprint and for every time pacing can hand over, which for a very slow Ironman is about 14 h and 8 h 15) |
 | Typical sweat rate | `TYPICAL_SWEAT` | 0.6 / 0.8 / 1.1 L/h by heat |

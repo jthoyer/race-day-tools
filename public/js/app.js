@@ -1357,6 +1357,19 @@
     // A blank or unreadable pick is ignored, never read as 0.
     if (gel && pickedCarbs(S.choice.gelCarbs)) gel = Object.assign({}, gel, { carbs: S.choice.gelCarbs });
     if (drink && pickedCarbs(S.choice.drinkCarbs)) drink = Object.assign({}, drink, { carbs: S.choice.drinkCarbs });
+    // The carb type (RD-005) joins the input only when it is 'multi' or 'single'. 'Unknown' is left out, the same as a product
+    // saved before the field existed, so a plan saved earlier is not called out of date for the new field alone. A plan the
+    // mix gate would now change is caught by fuelStale() instead, which compares the saved bike target with a fresh one.
+    function typed(p) {
+      if (!p) return p;
+      var q = Object.assign({}, p);
+      delete q.carbType;
+      var t = RD.fuel.carbTypeOf(p);
+      if (t !== 'unknown') q.carbType = t;
+      return q;
+    }
+    gel = typed(gel);
+    drink = typed(drink);
     var d = S.details;
     var input = {
       distance: ctx.distance,
@@ -1397,7 +1410,16 @@
   }
   // Only the input key says a plan is out of date, so a save from before this change is never called out of date by it.
   // A bad own sweat rate is said beside it, never instead of it (SWEAT_NEEDED), and step 3 refuses to re-plan until it is fixed.
-  function fuelStale(r) { return !!(r && r.fuel && r.fuel.inputKey !== inputKey(fuelInput().input)); }
+  // A saved plan is out of date when what it was made from changed, or when the carb mix gate (RD-005) would now give a
+  // different bike target: a plan saved at 90 g/h before the gate, with no confirmed mix, is not safe to carry off the phone.
+  function fuelStale(r) {
+    if (!r || !r.fuel) return false;
+    var input = fuelInput().input;
+    if (r.fuel.inputKey !== inputKey(input)) return true;
+    var fresh = RD.fuel.planFuel(input);
+    var saved = r.fuel.bike && r.fuel.bike.target;
+    return !!(fresh.ok && typeof saved === 'number' && isFinite(saved) && fresh.bike.target !== saved);
+  }
 
   // ---------- step 3: review nutrition ----------
 
@@ -1707,6 +1729,9 @@
             carbPick(id + 'c', p, function (v) { upd(i, 'carbs', v); }),
             numIn(id + 's', 'Sodium per serve (mg)', p.sodium, function (v) { upd(i, 'sodium', v); })),
           p.kind === 'drink' ? numIn(id + 'm', 'Serve size (ml)', p.serveMl, function (v) { upd(i, 'serveMl', v); }) : null,
+          RD.ui.choice([{ value: 'unknown', label: 'Not sure' }, { value: 'multi', label: 'Glucose and fructose' }, { value: 'single', label: 'One sugar' }],
+            RD.fuel.carbTypeOf(p), function (v) { upd(i, 'carbType', v); refresh(); }, 'pill', 'Carb type'),
+          h('p', { class: 'help' }, 'Above ' + RD.fuel.MIX_FREE_CARBS + ' g an hour on the bike, the plan needs a glucose and fructose mix in every product you use. If your label does not say, leave it as Not sure.'),
           p.kind === 'chew' ? h('p', { class: 'help' }, 'A serve is what you eat at once, for example 3 chews.') : null);
       }),
       h('div', { class: 'actions' },

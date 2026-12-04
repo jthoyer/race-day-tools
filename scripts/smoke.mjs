@@ -1136,6 +1136,38 @@ check((await page.locator('.racecard .notice.warn').allInnerTexts()).map((t) => 
 await page.context().close();
 
 // ---------------------------------------------------------------------------------------------------------------
+// Scenario 6b: the carb mix gate (RD-005, decided 4 Dec 2026). Isolation: a fresh context for each case, seeded from the
+// captured fixture. (1) A plan saved at 90 g/h before the gate, with no confirmed mix, is called out of date: only the
+// fixture's saved bike target is changed, so its input key still matches and the gate alone makes it stale. (2) The
+// fixture as captured is not called out of date for the gate (its target is 60, which the gate leaves alone). (3) The carb
+// type on My products is a choice that saves exactly what was picked, and starts on "Not sure".
+const oldRule = JSON.parse(JSON.stringify(fixture));
+oldRule.race.fuel.bike.target = 90;
+await fresh('mix gate, plan saved at 90', { init: { fn: ([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, arg: [KEY, JSON.stringify(oldRule)] } });
+await page.goto(base + '/index.html#/');
+await page.getByRole('heading', { name: /Sprint Cup/ }).waitFor();
+check(/Out of date/i.test(await appText()), 'Mix gate: a plan saved at 90 g/h with no confirmed mix is called out of date on home');
+await page.context().close();
+
+await fresh('mix gate, fixture as captured', { init: { fn: ([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, arg: [KEY, JSON.stringify(fixture)] } });
+await page.goto(base + '/index.html#/');
+await page.getByRole('heading', { name: /Sprint Cup/ }).waitFor();
+check(!/Out of date|changed since/i.test(await appText()), 'Mix gate: the captured save, whose target is already 60, is not called out of date');
+await page.goto(base + '/index.html#/products');
+await page.getByRole('heading', { name: 'My products' }).waitFor();
+const typeGroup = page.getByRole('group', { name: 'Carb type' }).first();
+check((await typeGroup.getByRole('button', { name: 'Not sure' }).getAttribute('aria-pressed')) === 'true' && (await typeGroup.getByRole('button', { name: 'Glucose and fructose' }).getAttribute('aria-pressed')) === 'false', 'Mix gate: a product starts on Not sure');
+check(/glucose and fructose mix in every product you use/.test(await appText()) && !/NaN|undefined|null/.test(await appText()), 'Mix gate: My products explains the carb type in words');
+await typeGroup.getByRole('button', { name: 'Glucose and fructose' }).click();
+check((await page.getByRole('group', { name: 'Carb type' }).first().getByRole('button', { name: 'Glucose and fructose' }).getAttribute('aria-pressed')) === 'true', 'Mix gate: picking Glucose and fructose shows as picked');
+check((await store()).products[0].carbType === 'multi', 'Mix gate: the pick is saved as multi on the product');
+await page.getByRole('group', { name: 'Carb type' }).first().getByRole('button', { name: 'One sugar' }).click();
+check((await store()).products[0].carbType === 'single', 'Mix gate: One sugar is saved as single');
+await page.getByRole('group', { name: 'Carb type' }).first().getByRole('button', { name: 'Not sure' }).click();
+check((await store()).products[0].carbType === 'unknown', 'Mix gate: Not sure is saved as unknown');
+await page.context().close();
+
+// ---------------------------------------------------------------------------------------------------------------
 // Scenario 7: a long multi-word product name in the leg cards. Isolation: fresh context, seeded from the fixture with
 // pacing saved and no nutrition plan, and a made-up gel with a long name.
 const longName = 'Citrus energy gel with caffeine extra strength';

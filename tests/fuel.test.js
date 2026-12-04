@@ -49,9 +49,14 @@ test('a drink too strong for the gut is diluted with water, with a warning', () 
   assert.ok(p.warnings.some((w) => /plain water/.test(w)));
 });
 
+// The worked example uses a glucose and fructose mix in both products and a bike leg over 2.5 h, so the carb mix gate
+// (RD-005) lets the plan reach the athlete's gut figure of 70. The starter products are not confirmed, and the next tests cover them.
+const MIX = { gel: { ...GEL, carbType: 'multi' }, drink: { ...DRINK, carbType: 'multi' } };
+
 test('the worked example gives a sensible 70.3 plan', () => {
-  const p = F.planFuel(base);
+  const p = F.planFuel({ ...base, ...MIX });
   assert.equal(p.bike.target, 70);
+  assert.equal(p.bike.mixLimited, false);
   assert.equal(p.run.target, 60);
   assert.ok(p.bike.carbsPerHour >= 55 && p.bike.carbsPerHour <= 70);
   assert.ok(p.bike.gels >= 2 && p.bike.gels <= 5);
@@ -329,7 +334,7 @@ test('an Ironman and a sprint time are accepted, and a blank or absurd one is st
 });
 
 test('a long Ironman bike gives many gels, none in the last 10 minutes of a leg, and gel times never pass the gut figure', () => {
-  const p = F.planFuel({ ...base, distance: 'ironman', bikeMin: 380, runMin: 270, gut: 80 });
+  const p = F.planFuel({ ...base, ...MIX, distance: 'ironman', bikeMin: 380, runMin: 270, gut: 80 });
   assert.ok(p.bike.gels > 8);
   for (const t of p.bike.gelTimes) assert.ok(t <= 380 - F.END_GAP);
   for (const t of p.run.gelTimes) assert.ok(t <= 270 - F.END_GAP);
@@ -383,4 +388,107 @@ test('the gut explanation says the figure is entered, never worked out, and the 
   assert.match(text, /coach or a dietitian/);
   assert.doesNotMatch(text, /\d/, 'no number: every figure in the app lives in pace.js or fuel.js and is UNCHECKED');
   assert.doesNotMatch(text, /calculated for you|we calculate/i);
+});
+
+// ---------- the carb mix gate (RD-005, decided 4 Dec 2026) ----------
+// Above 60 g/h on the bike only on a leg over 2.5 h with every carbohydrate product confirmed as a glucose and fructose mix.
+// The gut cap sits on top of it. It is a bike rule: the source (the 2026 UCI cycling statement) gives no run figure.
+
+const MULTI_GEL = { ...GEL, carbType: 'multi' };
+const MULTI_DRINK = { ...DRINK, carbType: 'multi' };
+const long = { ...base, gut: 90, bikeMin: 200 };
+
+test('the carb mix gate: starter products, with no carb type, hold a long 70.3 bike leg to 60 g/h and say why', () => {
+  const p = F.planFuel(long);
+  assert.equal(p.bike.target, 60);
+  assert.equal(p.bike.mixLimited, true);
+  assert.ok(p.bike.carbsPerHour <= 60);
+  assert.ok(p.warnings.some((w) => /glucose and fructose/.test(w) && /Edit my products/.test(w)));
+});
+
+test('the carb mix gate: a confirmed mix in the gel and the drink lets a long bike leg reach the ceiling, never past the gut figure', () => {
+  const p = F.planFuel({ ...long, gel: MULTI_GEL, drink: MULTI_DRINK });
+  assert.equal(p.bike.target, 90);
+  assert.equal(p.bike.mixLimited, false);
+  assert.ok(carbsTaken('bike', p, MULTI_GEL) <= 90 + 1e-9);
+  for (const gut of [61, 70, 75, 90]) {
+    const q = F.planFuel({ ...long, gut, gel: MULTI_GEL, drink: MULTI_DRINK });
+    assert.equal(q.bike.target, Math.min(90, gut));
+    assert.ok(carbsTaken('bike', q, MULTI_GEL) <= gut + 1e-9, 'gut ' + gut);
+  }
+});
+
+test('the carb mix gate: every product used has to be confirmed, so one unconfirmed product holds the leg at 60', () => {
+  assert.equal(F.planFuel({ ...long, gel: MULTI_GEL, drink: DRINK }).bike.target, 60, 'drink not confirmed');
+  assert.equal(F.planFuel({ ...long, gel: GEL, drink: MULTI_DRINK }).bike.target, 60, 'gel not confirmed');
+  assert.equal(F.planFuel({ ...long, gel: MULTI_GEL, drink: { ...DRINK, carbType: 'single' } }).bike.target, 60, 'one sugar');
+  assert.equal(F.planFuel({ ...long, gel: { ...GEL, carbType: 'single' }, drink: MULTI_DRINK }).bike.target, 60, 'one sugar gel');
+});
+
+test('the carb mix gate: no drink, or a drink with no carbs, needs no mix from the drink', () => {
+  assert.equal(F.planFuel({ ...long, gel: MULTI_GEL, drink: null }).bike.target, 90);
+  assert.equal(F.planFuel({ ...long, gel: MULTI_GEL, drink: { ...DRINK, carbs: 0 } }).bike.target, 90);
+});
+
+test('the carb mix gate: a bike leg of 2 h 30 or less never goes above 60, even with a confirmed mix', () => {
+  for (const bikeMin of [60, 100, 149, 150]) {
+    const p = F.planFuel({ ...long, bikeMin, gel: MULTI_GEL, drink: MULTI_DRINK });
+    assert.equal(p.bike.target, 60, 'bikeMin ' + bikeMin);
+    assert.equal(p.bike.mixLimited, true);
+    assert.ok(p.warnings.some((w) => /2 h 30 or less/.test(w)));
+  }
+  assert.equal(F.planFuel({ ...long, bikeMin: 151, gel: MULTI_GEL, drink: MULTI_DRINK }).bike.target, 90, 'over 2 h 30');
+});
+
+test('the carb mix gate: a blank, odd or mixed-case carb type is never read as a mix', () => {
+  for (const carbType of [undefined, null, '', 'MULTI', 'Multi', 'multi ', 1, true, {}, [], 'both']) {
+    assert.equal(F.carbTypeOf({ carbType }), 'unknown', String(carbType));
+    assert.equal(F.planFuel({ ...long, gel: { ...GEL, carbType }, drink: MULTI_DRINK }).bike.target, 60, String(carbType));
+  }
+  assert.equal(F.carbTypeOf(null), 'unknown');
+  assert.equal(F.carbTypeOf(undefined), 'unknown');
+  assert.equal(F.carbTypeOf({ carbType: 'multi' }), 'multi');
+  assert.equal(F.carbTypeOf({ carbType: 'single' }), 'single');
+});
+
+test('the carb mix gate: it says nothing when the gut figure or the distance already holds the target at or below 60', () => {
+  const lowGut = F.planFuel({ ...long, gut: 45 });
+  assert.equal(lowGut.bike.target, 45);
+  assert.equal(lowGut.bike.mixLimited, false);
+  assert.ok(!lowGut.warnings.some((w) => /glucose and fructose/.test(w)));
+  const olympic = F.planFuel({ ...long, distance: 'standard', bikeMin: 80 });
+  assert.equal(olympic.bike.target, 60);
+  assert.equal(olympic.bike.mixLimited, false);
+});
+
+test('the carb mix gate: it is a bike rule only, so the run leg is unchanged for starter products', () => {
+  const p = F.planFuel({ ...long, distance: 'ironman', bikeMin: 380, runMin: 270 });
+  assert.equal(p.bike.target, 60);
+  assert.equal(p.run.target, 60);
+  const q = F.planFuel({ ...long, distance: 'ironman', bikeMin: 380, runMin: 270, gel: MULTI_GEL, drink: MULTI_DRINK });
+  assert.equal(q.run.target, 60);
+});
+
+test('the carb mix gate: with every mix, distance, gut figure and bike time, carbs never pass the gut figure or the gate', () => {
+  for (const distance of ['sprint', 'standard', '70.3', 'ironman']) {
+    for (const gut of [0, 30, 59, 60, 61, 90, 120]) {
+      for (const bikeMin of [30, 150, 151, 400]) {
+        for (const [gel, drink] of [[GEL, DRINK], [MULTI_GEL, MULTI_DRINK], [MULTI_GEL, DRINK], [MULTI_GEL, null]]) {
+          const p = F.planFuel({ ...base, distance, gut, bikeMin, gel, drink });
+          assert.ok(p.ok, JSON.stringify(p.errors));
+          assert.ok(carbsTaken('bike', p, gel) <= gut + 1e-9, 'gut');
+          const confirmed = bikeMin > 150 && gel.carbType === 'multi' && (!drink || drink.carbType === 'multi');
+          if (!confirmed) assert.ok(carbsTaken('bike', p, gel) <= 60 + 1e-9, `${distance} gut ${gut} bike ${bikeMin}: gate`);
+        }
+      }
+    }
+  }
+});
+
+test('the carb mix gate: a blank bike time is still refused, never read as zero or as over 2 h 30', () => {
+  for (const bikeMin of [null, undefined, NaN, '']) {
+    const p = F.planFuel({ ...long, bikeMin, gel: MULTI_GEL, drink: MULTI_DRINK });
+    assert.equal(p.ok, false, String(bikeMin));
+    assert.ok(p.errors.some((e) => e.field === 'bikeMin'));
+  }
 });
