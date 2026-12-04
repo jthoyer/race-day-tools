@@ -308,13 +308,13 @@ test('the footer links to the workbook and the pack on Gumroad under the race da
   assert.equal((block.match(/\(opens in a new tab\)/g) || []).length, 2, 'both links say they open in a new tab');
   assert.doesNotMatch(block, /fetch|XMLHttpRequest|sendBeacon|RD\.stats|onclick/, 'workbookLinks sends nothing and counts nothing');
   assert.doesNotMatch(block, /utm_|\bS\.race\b|\br\.(?:name|date|distance)\b/, 'nothing from the plan goes in the link');
-  assert.match(app, /guideLinks\(\), truismLinks\(\), raceLinks\(\), workbookLinks\(\)/, 'the race day section sits between the truisms and the paid links');
+  assert.match(app, /guideLinks\(\), workbookLinks\(\), raceLinks\(\), truismLinks\(\)/, 'the menu order is Guides, More from TRI Momentum, Race day, Truisms');
   assert.match(app, /var WORKBOOK_URL = 'https:\/\/jthoyer\.gumroad\.com\/l\/FuelRehearsal';/);
 });
 
-// The race day pages (3 Dec 2026): the app now links to its own hub, so a person on the front page can reach them. One plain
-// internal link under the truisms, in the same footer column, between the free content and the paid links.
-test('the footer links to the race day checklists under the truisms, as one plain internal link', () => {
+// The race day pages (3 Dec 2026): the app links to its own hub, so a person on the front page can reach them. From 4 Dec 2026 the
+// Race day group holds the hub link first and then one link to each of the ten race pages, all plain internal links.
+test('the footer links to the race day checklists, then to every race page, as plain internal links', () => {
   const app = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
   const block = /function raceLinks\(\) \{[\s\S]*?\n  \}\n/.exec(app)[0];
   assert.match(block, /class: 'rlinks'/);
@@ -322,5 +322,29 @@ test('the footer links to the race day checklists under the truisms, as one plai
   assert.match(block, /h\('a', \{ href: 'races\/' \}, 'All race day checklists'\)/);
   assert.doesNotMatch(block, /target|rel:|fetch|XMLHttpRequest|sendBeacon|RD\.stats|onclick/, 'a plain internal link that sends nothing');
   assert.ok(fs.existsSync(path.join(ROOT, 'races', 'index.html')), 'the link opens a page that exists');
-  assert.match(app, /guideLinks\(\), truismLinks\(\), raceLinks\(\), workbookLinks\(\)/, 'the race day section sits between the truisms and the paid links');
+  assert.match(block, /class: 'all'/, 'the hub link is first and spans the group');
+  // The footer's list is the content list: same slugs, same names, same order, and each page exists.
+  const listed = [...app.matchAll(/\{ slug: '([a-z0-9-]+)', name: '([^']+)' \}/g)].map((m) => ({ slug: m[1], name: m[2] }));
+  const { races } = require(path.join(ROOT, '..', 'content', 'races', 'index.js'));
+  assert.deepEqual(listed, races.map((r) => ({ slug: r.slug, name: r.name })), 'the footer lists the ten races of content/races/index.js');
+  for (const r of listed) assert.ok(fs.existsSync(path.join(ROOT, 'races', r.slug, 'index.html')), `${r.slug} has a page`);
+  assert.match(app, /guideLinks\(\), workbookLinks\(\), raceLinks\(\), truismLinks\(\)/, 'the menu order is Guides, More from TRI Momentum, Race day, Truisms');
+});
+
+// Option E footer (4 Dec 2026): the About text is a closed accordion above the menu, the feedback row sits between the menu and the
+// legal row and says "Give feedback", and the old light-blue band is gone. The stage leaves room for the footer to show.
+test('the footer is an accordion, then the menu, then the feedback row, then the legal row, on one ink', () => {
+  const app = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
+  const fb = fs.readFileSync(path.join(ROOT, 'js', 'feedback.js'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'css', 'app.css'), 'utf8');
+  assert.match(app, /h\('details', \{ class: 'sf-about' \}/, 'the About text is a native details');
+  assert.doesNotMatch(app, /class: 'sf-about'[^)]*open/, 'and it starts closed');
+  assert.match(app, /h\('summary', null, h\('h2', \{ id: 'about-h', tabindex: '-1' \}, 'TRI Momentum - Race Day'\)/);
+  assert.match(app, /Turn on Do Not Track and we count nothing\.'\),\s*h\('a', \{ class: 'sf-top', href: '#\/', onclick: backToTop \}, 'Back to the top'\)/, 'a Back to the top link sits under the About text');
+  assert.match(app, /view\.parentNode\.insertBefore\(foot\.top, view\.nextSibling\)[\s\S]*insertBefore\(foot\.end, fbRow \? fbRow\.nextSibling/, 'the menu comes before the feedback row and the legal row after it');
+  assert.match(fb, /footer: 'Give feedback'/);
+  assert.match(fb, /open: 'Tell us what to fix'/);
+  assert.doesNotMatch(css, /--fb-blue:|--fb-navy:|#3694d7|#0d1b2a/, 'the light-blue band and its navy are retired');
+  assert.match(css, /--stage-h: clamp\(640px, calc\(100vh - 200px\), 800px\)/, 'the stage leaves 200 px for the footer');
+  assert.equal((css.match(/@media/g) || []).length, 1, 'still one media query');
 });

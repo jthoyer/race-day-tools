@@ -61,7 +61,7 @@
   }
 
   var TEXT = {
-    footer: 'Something broken? Got an idea?',
+    footer: 'Give feedback',
     open: 'Tell us what to fix',
     intro: 'It goes straight to the person who runs TRI Momentum.',
     messageLabel: 'Your feedback',
@@ -147,10 +147,12 @@
     h('p', { class: 'help' }, TEXT.intro),
     fields, status, formActions, doneActions);
 
-  // The band (18 Nov 2026 footer): the prompt and the button on the light blue. The panel opens under it, on the page colour.
+  // The feedback row (option E, 4 Dec 2026): "Give feedback" and the button, on the footer's ink, between the menu and the legal row
+  // (app.js puts the two around it). The panel opens under the row, a light card on the ink.
   var footer = h('footer', { class: 'fb', id: 'feedback' },
-    h('div', { class: 'fb-band' }, h('div', { class: 'fb-bar' }, h('p', { class: 'fb-lead' }, TEXT.footer), btn)),
-    panel);
+    h('div', { class: 'fb-in' },
+      h('div', { class: 'fb-bar' }, h('p', { class: 'fb-lead' }, TEXT.footer), btn),
+      panel));
   view.parentNode.insertBefore(footer, view.nextSibling);
 
   function showMsgError(on) {
