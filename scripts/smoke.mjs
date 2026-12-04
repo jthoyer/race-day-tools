@@ -230,8 +230,9 @@ const aboutTop = await page.locator('#about').evaluate((e) => e.getBoundingClien
 // The section reaches the top of the screen, or the page scrolls as far as it can go (it is short, so the bottom stops it).
 const atEnd = await page.evaluate(() => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1);
 check((await page.evaluate(() => location.hash)) === hashBefore && aboutTop >= -2 && (aboutTop <= 40 || atEnd) && (await page.evaluate(() => document.activeElement.id)) === 'about-h', `"Learn more" scrolls to the section and focuses its heading, with the address unchanged (top ${Math.round(aboutTop)} px)`);
+check(await page.locator('#about details.sf-about').evaluate((e) => e.open), '"Learn more" opens the About accordion');
 // The workbook link carries the product's own name, with "fuel" in it (criterion 37): the About words are read without it.
-const aboutText = await page.locator('#about').evaluate((e) => { const wl = e.querySelector('.plinks'); return wl ? e.innerText.replace(wl.innerText, '') : e.innerText; });
+const aboutText = await page.locator('#about').evaluate((e) => { const wl = e.querySelector('.plinks'); return (wl ? e.innerText.replace(wl.innerText, '') : e.innerText) + ' ' + document.querySelector('.sf-end').innerText; });
 check(await page.getByRole('heading', { name: 'TRI Momentum - Race Day', level: 2 }).isVisible() && await page.getByRole('heading', { name: 'What you get', level: 3 }).isVisible() && await page.getByRole('heading', { name: 'How to get it', level: 3 }).isVisible(), 'The About section has its h2 and its What you get and How to get it h3s');
 check(/gut/.test(aboutText) && /sweat/.test(aboutText) && /range/.test(aboutText) && /PDF/.test(aboutText) && /not medical advice/i.test(aboutText) && !/checked|Countdown|Debrief|fuel|standard|Resend|Strava|Garmin/i.test(aboutText), 'The About section says what the plan does and keeps to the spec (no promise of Countdown or Debrief, no brand, nothing called checked)');
 check((await topOf(page.getByText('Free. No account needed.'))) < (await topOf(page.locator('#about'))) && (await guides.evaluate((e) => !!e.closest('#about'))), 'S0 puts the About section under the note, with the guides in it');
@@ -270,25 +271,27 @@ for (const [i, href] of ['guides/race-fuel.html', 'guides/bike-pacing.html'].ent
 await page.goto(base + '/index.html');
 await page.locator('section.tlinks').waitFor();
 const tl = page.locator('section.tlinks');
-check((await tl.getByRole('heading', { name: 'Truisms', level: 3 }).count()) === 1 && (await tl.getByRole('link').count()) === 2 && (await tl.evaluate((e) => !!e.closest('.sitefoot') && e.closest('.sf-col') === document.querySelector('section.guides').closest('.sf-col'))), 'S0 has a Truisms heading and two links, in the footer, in the same column as the guides');
+check((await tl.getByRole('heading', { name: 'Truisms', level: 3 }).count()) === 1 && (await tl.getByRole('link').count()) === 2 && (await tl.evaluate((e) => !!e.closest('.sitefoot') && e.parentElement === document.querySelector('section.guides').parentElement)), 'S0 has a Truisms heading and two links, in the footer, in the same menu as the guides');
 check((await tl.getByRole('link').allInnerTexts()).every((t) => !/Draft/.test(t)) && /All the truisms/.test(await tl.getByRole('link').nth(0).innerText()) && /The research behind them/.test(await tl.getByRole('link').nth(1).innerText()), 'S0 truism links say what they open and carry no Draft tag');
 check(await tl.getByRole('link').evaluateAll((els) => els.every((e) => e.getBoundingClientRect().height >= 44)), 'S0 truism links are at least 44 px high');
 check((await guides.getByRole('link').count()) === 2 && (await guides.getByRole('heading', { name: 'Truisms' }).count()) === 0, 'the guides section still holds the two guides only');
-// The race day pages (3 Dec 2026): a Race day section straight under the truisms, in the same column, with one plain internal
-// link to the hub. It is the only way to the ten pages from the app, so it is checked here and opened once.
+// The race day pages (3 Dec 2026; the ten races added 4 Dec 2026): a Race day group in the footer menu, straight before the truisms, with
+// the hub link first and then one plain internal link to each race page. They are the only way to the pages from the app, so they are
+// checked here and the hub is opened once.
 {
   const rl = page.locator('section.rlinks');
-  check((await rl.count()) === 1 && (await rl.getByRole('heading', { name: 'Race day', level: 3 }).count()) === 1 && (await rl.getByRole('link').count()) === 1, 'S0 has a Race day heading and one link');
-  check(await rl.evaluate((e) => e.closest('.sf-col') === document.querySelector('section.tlinks').closest('.sf-col') && e.previousElementSibling === document.querySelector('section.tlinks')), 'S0 has the Race day section straight under the truisms, in the same footer column');
-  const rla = rl.getByRole('link');
-  check((await rla.getAttribute('href')) === 'races/' && /All race day checklists/.test(await rla.innerText()) && (await rla.getAttribute('target')) === null && (await rla.evaluate((e) => e.getBoundingClientRect().height >= 44)), 'The Race day footer link goes to the hub in this tab, says what it opens and is at least 44 px high');
+  check((await rl.count()) === 1 && (await rl.getByRole('heading', { name: 'Race day', level: 3 }).count()) === 1 && (await rl.getByRole('link').count()) === 11, 'S0 has a Race day heading and eleven links: the hub and the ten races');
+  check(await rl.evaluate((e) => e.parentElement === document.querySelector('section.tlinks').parentElement && e.nextElementSibling === document.querySelector('section.tlinks') && e.previousElementSibling === document.querySelector('section.plinks')), 'S0 has the Race day group between More from TRI Momentum and the truisms, in the footer menu');
+  const rla = rl.getByRole('link').first();
+  check((await rla.getAttribute('href')) === 'races/' && /All race day checklists/.test(await rla.innerText()) && (await rla.getAttribute('target')) === null && (await rla.evaluate((e) => e.getBoundingClientRect().height >= 44)), 'The first Race day footer link goes to the hub in this tab, says what it opens and is at least 44 px high');
+  check(await rl.getByRole('link').evaluateAll((els) => els.slice(1).every((e) => /^races\/[a-z0-9-]+\/$/.test(e.getAttribute('href')) && e.getAttribute('target') === null && e.getBoundingClientRect().height >= 44) && new Set(els.map((e) => e.getAttribute('href'))).size === 11), 'The ten race links each go to their own page in this tab and are at least 44 px high');
 }
 // Criterion 37: the workbook link, under the race day link in the same footer column. A plain link, not clicked here, so no request
 // leaves the page.
 {
   const pl = page.locator('section.plinks');
   const wl = pl.getByRole('link', { name: /70\.3 Fuel Rehearsal Workbook/ });
-  check((await pl.count()) === 1 && (await pl.getByRole('heading', { name: 'More from TRI Momentum', level: 3 }).count()) === 1 && (await pl.evaluate((e) => e.closest('.sf-col') === document.querySelector('section.tlinks').closest('.sf-col') && e.previousElementSibling === document.querySelector('section.rlinks'))), 'S0 has a "More from TRI Momentum" section straight under the race day link, in the same footer column');
+  check((await pl.count()) === 1 && (await pl.getByRole('heading', { name: 'More from TRI Momentum', level: 3 }).count()) === 1 && (await pl.evaluate((e) => e.parentElement === document.querySelector('section.tlinks').parentElement && e.previousElementSibling === document.querySelector('section.guides') && e.nextElementSibling === document.querySelector('section.rlinks'))), 'S0 has a "More from TRI Momentum" group straight after the guides, in the footer menu');
   check((await wl.count()) === 1 && (await wl.getAttribute('href')) === 'https://jthoyer.gumroad.com/l/FuelRehearsal' && (await wl.getAttribute('target')) === '_blank' && /noopener/.test(await wl.getAttribute('rel')) && /On Gumroad/.test(await wl.innerText()) && (await wl.evaluate((e) => e.getBoundingClientRect().height >= 44)), 'The workbook link goes to the Gumroad page in a new tab with noopener, says On Gumroad and is at least 44 px high');
 }
 {
@@ -297,7 +300,7 @@ check((await guides.getByRole('link').count()) === 2 && (await guides.getByRole(
 }
 {
   await page.goto(base + '/index.html');
-  await page.locator('section.rlinks').getByRole('link').click();
+  await page.locator('section.rlinks').getByRole('link').first().click();
   await page.waitForURL('**/races/');
   check(/^Race day checklists for ten triathlons/.test(await page.title()), 'the Race day footer link opens the race day hub');
 }
@@ -581,17 +584,17 @@ check(/Bike 175–185 W · finish \d:\d\d–\d:\d\d/.test(s5a) && /days to go/i.
 check((await statusRow().count()) === 0 && (await planBtn().count()) === 0 && (await page.locator('nav.rail').count()) === 0 && (await page.locator('header.top').getByRole('link', { name: 'TRI Momentum' }).count()) === 1, 'S5 has the wordmark, no Race plan button, no status row and no rail');
 check(!/n of 2 done|Your details|Open race card/.test(s5a) && (await page.getByRole('link', { name: 'Edit' }).count()) === 2 && (await page.getByRole('link', { name: 'Edit' }).evaluateAll((els) => els.every((e) => e.getBoundingClientRect().height >= 44))), 'S5 has two Edit links (steps 1 and 2) at least 44 px high, and none of the old home');
 check((await page.locator('#view section.guides').count()) === 0 && !/Guides/.test(await page.locator('#view').innerText()), 'S5 has no guide links in the screen itself (they are in the footer)');
-check((await page.locator('footer#feedback ~ #about section.guides').count()) === 1 && (await page.locator('#view #about').count()) === 0, 'S5 has the footer with the About section and the guides under the screen, as every app screen does');
-// The footer (18 Nov 2026) is on every app screen: the feedback band, then the About link area on ink, with 44 px links and no sideways scroll at 320 px.
+check((await page.locator('#view ~ #about section.guides').count()) === 1 && (await page.locator('#view #about').count()) === 0, 'S5 has the footer with the About section and the guides under the screen, as every app screen does');
+// The footer (18 Nov 2026, rebuilt 4 Dec 2026) is on every app screen: the About accordion and menu on ink, then the feedback row, then the legal row, with 44 px links and no sideways scroll at 320 px.
 {
   const vp = page.viewportSize();
   await page.setViewportSize({ width: 320, height: 844 });
   const ft = await page.evaluate(() => {
     const fb = document.getElementById('feedback'); const ab = document.getElementById('about');
-    const small = [...ab.querySelectorAll('a')].filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.textContent.trim());
-    return { order: !!fb && fb.nextElementSibling === ab, bg: getComputedStyle(ab).backgroundColor, small, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    const small = [...ab.querySelectorAll('a'), ...document.querySelectorAll('.sf-end a')].filter((e) => { const h = e.getBoundingClientRect().height; return h > 0 && h < 44; }).map((e) => e.textContent.trim());
+    return { order: !!fb && ab.nextElementSibling === fb && fb.nextElementSibling === document.querySelector('.sf-end'), bg: getComputedStyle(ab).backgroundColor, small, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
   });
-  check(ft.order && ft.bg === 'rgb(24, 37, 66)' && ft.small.length === 0 && ft.wide <= 0, `S5 footer: the band is followed by the About area on ink (${ft.bg}), its links are at least 44 px high (${ft.small.join(', ') || 'none short'}), and nothing scrolls sideways at 320 px (${ft.wide})`);
+  check(ft.order && ft.bg === 'rgb(24, 37, 66)' && ft.small.length === 0 && ft.wide <= 0, `S5 footer: the About area on ink is followed by the feedback row and the legal row (${ft.bg}), its links are at least 44 px high (${ft.small.join(', ') || 'none short'}), and nothing scrolls sideways at 320 px (${ft.wide})`);
   await page.setViewportSize(vp);
 }
 check(/Ready once nutrition is done/.test(s5a) && (await page.locator('li.step.goal').count()) === 1, 'S5 keeps step 4 on the light blue until it is done');
@@ -2175,7 +2178,7 @@ for (const [what, hash, save] of [['S0', '#/', null], ['S5', '#/', fbSave()], ['
       panelHidden: document.getElementById('fb-panel').hidden, target: !!document.getElementById(btn.getAttribute('aria-controls')) };
   });
   check(f.count === 1 && f.tag === 'FOOTER' && !f.inView && f.below, `${what}: one footer, outside the screen (#view) and below it`);
-  check(f.text.toLowerCase().startsWith('something broken? got an idea? tell us what to fix') && f.expanded === 'false' && f.controls === 'fb-panel' && f.target && f.panelHidden, `${what}: the footer says "Something broken? Got an idea?" and has a "Tell us what to fix" button, closed, with aria-controls naming the panel`);
+  check(f.text.toLowerCase().startsWith('give feedback tell us what to fix') && f.expanded === 'false' && f.controls === 'fb-panel' && f.target && f.panelHidden, `${what}: the footer row says "Give feedback" and has a "Tell us what to fix" button, closed, with aria-controls naming the panel`);
   check(f.w >= 44 && f.h >= 44 && f.bg !== YELLOW, `${what}: the button is ${Math.round(f.w)} x ${Math.round(f.h)} and not yellow (${f.bg})`);
   await page.waitForTimeout(150);
   check(seen.length === 0 && (await fbFetches()).length === 0, `${what}: showing the footer makes no request`);
@@ -2215,7 +2218,7 @@ for (const href of ['guides/race-fuel.html', 'guides/bike-pacing.html']) {
   await page.goto(base + '/' + href);
   await page.locator('h1').first().waitFor();
   await page.waitForTimeout(200);
-  check((await page.locator('#feedback, #fb-btn, #fb-panel').count()) === 0 && !/Tell us what to fix|Something broken/.test(await appText()), `${href} has no feedback footer`);
+  check((await page.locator('#feedback, #fb-btn, #fb-panel').count()) === 0 && !/Tell us what to fix|Give feedback/.test(await appText()), `${href} has no feedback footer`);
   check(!loaded.some((u) => /feedback|\/api\//.test(u)) && (await page.evaluate(() => !(window.RD && window.RD.feedback))), `${href} loads no feedback code and makes no /api/ request`);
   await page.context().close();
 }
@@ -2643,9 +2646,12 @@ for (const [w, hh] of [[1440, 900], [1024, 768]]) {
   check(gutter.left >= 30 && gutter.right >= 30 && Math.abs(gutter.left - gutter.right) <= 1, `S0-desktop ${w}: the S0 column has ${Math.round(gutter.left)} px of room on its left and ${Math.round(gutter.right)} px on its right (at least 30, and even)`);
   check(col.width >= 320 && Math.max(...kids) <= 480, `S0-desktop ${w}: the S0 column is ${Math.round(col.width)} px wide with content at most ${Math.round(Math.max(...kids))} px`);
   check(below.top >= st.bottom - 1 && below.top >= col.bottom - 1, `S0-desktop ${w}: the footer's About section and the guides sit below the stage and the column`);
-  const band = await box('#feedback .fb-band');
-  check(Math.abs(band.top - st.bottom) <= 1 && band.top >= col.bottom - 1, `S0-desktop ${w}: the blue band starts where the truism stage ends, with no gap (stage bottom ${Math.round(st.bottom)}, band top ${Math.round(band.top)})`);
-  check((await page.locator('#feedback .fb-band').evaluate((e) => getComputedStyle(e).backgroundColor)) === 'rgb(54, 148, 215)' && (await page.locator('#fb-btn svg').count()) === 1, `S0-desktop ${w}: the band is #3694d7 and the button has its arrow`);
+  const foot = await box('#about');
+  check(Math.abs(foot.top - st.bottom) <= 1 && foot.top >= col.bottom - 1, `S0-desktop ${w}: the footer's ink starts where the truism stage ends, with no gap (stage bottom ${Math.round(st.bottom)}, footer top ${Math.round(foot.top)})`);
+  check(foot.top <= hh - 100, `S0-desktop ${w}: the footer shows before any scrolling (it starts at ${Math.round(foot.top)} of ${hh})`);
+  const inkBg = 'rgb(24, 37, 66)';
+  check((await page.locator('#about').evaluate((e) => getComputedStyle(e).backgroundColor)) === inkBg && (await page.locator('#feedback').evaluate((e) => getComputedStyle(e).backgroundColor)) === inkBg && (await page.locator('#fb-btn svg').count()) === 1, `S0-desktop ${w}: the footer and the feedback row are on the ink and the button has its arrow`);
+  check(await page.evaluate(() => { const r = (sel) => document.querySelector(sel).getBoundingClientRect(); return r('#about').top < r('#feedback').top && r('#feedback').bottom <= r('.sf-end').top + 1; }), `S0-desktop ${w}: the order is accordion and menu, then the feedback row, then the legal row`);
   check((await page.locator('.truism').evaluate((e) => getComputedStyle(e).backgroundColor)) === 'rgb(11, 35, 239)', `S0-desktop ${w}: the stage is #0b23ef`);
   check((await page.locator('.btn').count()) === 1, `S0-desktop ${w}: the S0 column has one yellow action`);
   const small = await page.locator('#view a, #view button').evaluateAll((els) => els.filter((e) => { const b = e.getBoundingClientRect(); return b.height < 44 || b.width < 44; }).map((e) => e.textContent.trim()));

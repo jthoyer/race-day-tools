@@ -21,7 +21,7 @@ const SITE = 'https://race.trimomentum.com';
 const PACK = 'https://jthoyer.gumroad.com/l/RaceWeekend';
 const CHECKED = '3 December 2026';
 const CHECKED_ISO = '2026-12-03';
-const CSS_VERSION = 37; // public/css/app.css; must match public/index.html
+const CSS_VERSION = 39; // public/css/app.css; must match public/index.html
 const RACES_CSS_VERSION = 1; // public/css/races.css
 
 // The content policy, identical on every page. public/_headers carries the same directives plus frame-ancestors.

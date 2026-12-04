@@ -251,7 +251,7 @@ test('the footer of every app screen links to both truisms pages under a Truisms
   assert.deepEqual(hrefs, ['truisms/index.html', 'truisms/research/index.html']);
   for (const h of hrefs) assert.ok(fs.existsSync(path.join(ROOT, h)), `${h} is missing`);
   assert.match(appJs, /class: 'tlinks'[\s\S]*?h\('h3', null, 'Truisms'\)/);
-  assert.match(appJs, /guideLinks\(\), truismLinks\(\)/);
+  assert.match(appJs, /guideLinks\(\), workbookLinks\(\), raceLinks\(\), truismLinks\(\)/);
   assert.doesNotMatch(appJs, /class: 'guides'[\s\S]{0,400}Truisms/, 'the guides section holds the guides only');
 });
 

@@ -1373,71 +1373,75 @@ p.notice.go {
 .home .more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 2px; font-size: 15px; font-weight: 600; }
 
 /* Feedback (17 Nov 2026): a footer outside <main>, with an inline panel. The buttons are .fbtn: the ghost button's look, but
-   not a .btn, so each screen keeps its one yellow action. It takes the layout of .app. Display rules would beat the hidden attribute, so it is restated. */
+   not a .btn, so each screen keeps its one yellow action. Display rules would beat the hidden attribute, so it is restated. */
 .fb [hidden] { display: none; }
 
-/* The footer (18 Nov 2026), in three parts that read as one: the feedback band on the light blue (this block), the panel it opens
-   on the page colour, and the link area on ink (.sitefoot, below). It is full width on every app screen; only the guides and
-   the embeds have none. It uses the app's own tokens: light blue, ink, yellow and white, and the 9 px radius. */
+/* The footer (rebuilt 4 Dec 2026, option E), in three pieces on one ink: the About accordion and the menu (.sitefoot, below), the
+   feedback row (this block) and the legal row (.sf-end). The row sits between the menu and the legal row. It is full width on every
+   app screen; only the guides and the embeds have none. It uses the app's own tokens: ink, white, yellow and the 9 px radius.
+   The old light-blue band and its navy (--fb-blue, --fb-navy) are retired. */
+.sitefoot,
+.fb {
+  --sf-pad: clamp(16px, 5.5vw, 80px); /* the footer's side room: 80 px at 1440 wide, never under 16 */
+}
 .fb {
   max-width: none;
-  margin: 48px 0 0;
+  margin: 0;
   padding: 0;
   gap: 0;
+  background: var(--ink);
+  color: var(--surface);
 }
-.fb {
-  --fb-blue: #3694d7;
-  --fb-navy: #0d1b2a;
-}
-.fb-band {
-  background: var(--fb-blue);
-  color: var(--fb-navy);
+.fb-in {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 max(var(--sf-pad), env(safe-area-inset-right)) 0 max(var(--sf-pad), env(safe-area-inset-left));
 }
 .fb-bar {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 28px max(16px, env(safe-area-inset-right)) 28px max(16px, env(safe-area-inset-left));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px 32px;
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
 }
 .fb-lead {
   flex: 1 1 260px;
   margin: 0;
-  font: 800 22px/1.3 var(--display);
+  font: 800 26px/1.2 var(--display);
   text-transform: uppercase;
 }
 .fb-bar .fbtn {
   width: auto;
   padding: 10px 22px;
-  border-color: var(--fb-navy);
+  border: 2px solid var(--surface);
   border-radius: 999px;
-  background: var(--fb-navy);
+  background: transparent;
   color: var(--surface);
 }
 .fb-bar .fbtn svg {
   color: var(--accent);
 }
 .fb-bar .fbtn:hover {
-  background: #1b3350;
+  border-color: var(--accent-hover);
 }
 .fb-bar .fbtn:focus-visible {
-  outline: 3px solid var(--fb-navy);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 .fb-bar .fbtn[aria-expanded='true'] {
   background: var(--surface);
-  color: var(--fb-navy);
+  color: var(--ink);
 }
-/* The panel (19 Nov 2026) is as wide as the band's content (960 px less its 16 px sides) and centred, so its edges line up
-   with the headline and the button. The two fields stay stacked, just wider. It wraps without a media query, because the
-   page has only the one (P-media): the buttons sit in a row when two fit at 160 px each, and stack below that. */
-.fb > .card {
-  width: calc(100% - 32px);
+/* The panel opens under the row, a light card on the ink. It wraps without a media query, because the page has only the one
+   of the front page split: the buttons sit in a row when two fit at 160 px each, and stack below that. */
+.fb .card {
   max-width: 928px;
-  margin: 24px auto;
+  margin: 24px 0 0;
+  color: var(--ink);
 }
 .fb .actions {
   flex-direction: row;
@@ -1454,20 +1458,57 @@ p.notice.go {
   color: var(--surface);
   scroll-margin-top: 0;
 }
-.fb + .sitefoot {
+.sitefoot.sf-end {
   margin-top: 0;
 }
 .sf-in {
-  max-width: 960px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 48px max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  padding: 8px max(var(--sf-pad), env(safe-area-inset-right)) 0 max(var(--sf-pad), env(safe-area-inset-left));
+}
+.sf-end .sf-in {
+  padding-top: 20px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
 }
 .sitefoot h2 {
-  margin: 0 0 24px;
+  margin: 0;
   color: var(--accent);
   font: 700 14px var(--display);
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+/* The About text is an accordion, closed until opened (a native details). The heading is in the summary, with a plus that
+   turns to a minus when open. */
+.sf-about {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+}
+.sf-about summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  cursor: pointer;
+  list-style: none;
+}
+.sf-about summary::-webkit-details-marker {
+  display: none;
+}
+.sf-ind::after {
+  content: '+';
+  color: var(--accent);
+  font: 700 26px/1 var(--display);
+}
+.sf-about[open] .sf-ind::after {
+  content: '\2212';
+}
+/* The menu: four groups. One column each from 1024 px (the one media query, below), as many as fit before that. */
+.sf-menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px 40px;
+  align-items: start;
+  padding-top: 32px;
 }
 .sitefoot h2:focus {
   outline: none;
@@ -1476,6 +1517,7 @@ p.notice.go {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 32px 48px;
+  padding: 8px 0 36px;
 }
 .sf-col {
   display: grid;
@@ -1527,10 +1569,13 @@ p.notice.go {
   padding: 0;
   gap: 0;
 }
-.sitefoot .tlinks,
-.sitefoot .rlinks,
-.sitefoot .plinks {
-  margin-top: 24px;
+.sitefoot .rlinks ul {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  column-gap: 16px;
+}
+.sitefoot .rlinks li.all {
+  grid-column: 1 / -1;
+  font-weight: 600;
 }
 .sf-legal {
   display: flex;
@@ -1538,7 +1583,6 @@ p.notice.go {
   align-items: center;
   justify-content: space-between;
   gap: 0 24px;
-  margin-top: 40px;
   padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.25);
 }
@@ -1691,14 +1735,20 @@ p.notice.go {
 
 @media (min-width: 1024px) {
   /* Side by side, the truism stage runs straight into the footer's blue band: no page-coloured gap between them. */
-  #view:has(.split) + .fb,
   #view:has(.split) + .sitefoot {
     margin-top: 0;
   }
+  .sf-menu {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+  /* The stage leaves room for the footer to show before any scrolling (4 Dec 2026): it is the screen's height less 200 px
+     (the footer's About bar and the top of its menu), never under 640 px and never over 800 px, so a very tall screen shows
+     more of the footer rather than more blue. */
   .split {
     --s0col: 480px; /* the S0 column's width, from .app max-width; the graphic is sized from it */
+    --stage-h: clamp(640px, calc(100vh - 200px), 800px);
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    grid-template-rows: minmax(100vh, auto);
+    grid-template-rows: minmax(var(--stage-h), auto);
   }
   .truism {
     padding: 32px;
@@ -1713,9 +1763,9 @@ p.notice.go {
     padding-right: clamp(24px, 3.5vw, 56px);
   }
   /* The truism, side by side: a square scaled to the stage with container units, as in the owner's layout,
-     at most 1.5 times the column (720 px) and never taller than the screen. */
+     at most 1.5 times the column (720 px) and never taller than the stage. */
   .truism-live {
-    width: min(100%, calc(100vh - 64px), calc(var(--s0col) * 1.5));
+    width: min(100%, calc(var(--stage-h) - 64px), calc(var(--s0col) * 1.5));
     max-width: none;
     aspect-ratio: 1 / 1;
   }

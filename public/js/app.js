@@ -444,14 +444,28 @@
       })));
   }
 
-  // The race day pages, under the truisms in the same footer column (3 Dec 2026): one plain link to the hub at races/.
-  // Static pages, one per race, each organiser fact sourced and dated. A page, not a tool: no tag, no request, no count, and
-  // it opens in this tab, because it is part of this site.
+  // The race day pages, in the footer's Race day group (3 Dec 2026; the ten races added 4 Dec 2026): "All race day checklists" first,
+  // then one plain link to each race page. Static pages, each organiser fact sourced and dated. A page, not a tool: no tag, no
+  // request, no count, and each opens in this tab, because it is part of this site. The slugs and names are those of
+  // content/races/index.js; tests/race-pages.test.js checks this list against it, so the two cannot drift apart.
+  var RACE_LINKS = [
+    { slug: 'im-australia', name: 'IRONMAN Australia' },
+    { slug: 'im703-port-macquarie', name: 'IRONMAN 70.3 Port Macquarie' },
+    { slug: 'im-cairns', name: 'IRONMAN Cairns' },
+    { slug: 'im703-cairns', name: 'IRONMAN 70.3 Cairns' },
+    { slug: 'im-new-zealand', name: 'IRONMAN New Zealand' },
+    { slug: 'im703-melbourne', name: 'IRONMAN 70.3 Melbourne' },
+    { slug: 'im703-geelong', name: 'IRONMAN 70.3 Geelong' },
+    { slug: 'im703-sunshine-coast', name: 'IRONMAN 70.3 Sunshine Coast' },
+    { slug: 'im703-western-sydney', name: 'IRONMAN 70.3 Western Sydney' },
+    { slug: 'noosa-triathlon', name: 'Noosa Triathlon' }
+  ];
   function raceLinks() {
     return h('section', { class: 'rlinks', 'aria-label': 'Race day' },
       h('h3', null, 'Race day'),
       h('ul', null,
-        h('li', null, h('a', { href: 'races/' }, 'All race day checklists'))));
+        h('li', { class: 'all' }, h('a', { href: 'races/' }, 'All race day checklists')),
+        RACE_LINKS.map(function (r) { return h('li', null, h('a', { href: 'races/' + r.slug + '/' }, r.name)); })));
   }
 
   // The owner's two paid products, under the truisms in the same footer column (3 Dec 2026, criterion 37): a heading and two plain
@@ -487,28 +501,48 @@
   var OUT_OF_DATE = 'Out of date: Edit to update it';
   var SWEAT_NEEDED = 'Add your sweat rate on step 3, or use a typical value.';
 
-  // The footer's link area (18 Nov 2026): the About text, as three columns with the guides, and a legal row. It is built once
-  // and sits after the feedback band on every app screen, so a redraw never touches it. Fixed words only.
+  // Back to the top: scroll to the top and focus the screen's h1 ("Race with a plan." on the front page). Used by the legal row and
+  // by the link under the About text.
+  function backToTop(e) { e.preventDefault(); window.scrollTo(0, 0); document.querySelector('h1').focus({ preventScroll: true }); }
+
+  // The footer's link area (18 Nov 2026, rebuilt 4 Dec 2026 as option E), in two pieces so the feedback row can sit between
+  // them on the same ink: `top` is the About accordion (closed, a native details) and the menu (Guides, More from TRI Momentum,
+  // Race day, Truisms); `end` is the legal row. The feedback row, built by feedback.js, goes between the two. Built once, so a
+  // redraw never touches it. Fixed words only.
   function siteFooter() {
     var gets = ['Pace targets for the swim, bike and run, with your finish time as a range.',
       'A nutrition plan with gel times for the bike and the run. It never plans more carbs per hour than your gut handles, or more fluid than you sweat.',
       'One race card that puts both plans on a single page.'];
-    return h('section', { class: 'sitefoot', id: 'about', 'aria-labelledby': 'about-h' },
+    var top = h('section', { class: 'sitefoot', id: 'about', 'aria-labelledby': 'about-h' },
       h('div', { class: 'sf-in' },
-        h('h2', { id: 'about-h', tabindex: '-1' }, 'TRI Momentum - Race Day'),
-        h('div', { class: 'sf-cols' },
-          h('div', { class: 'sf-col' },
-            h('h3', null, 'What you get'),
-            h('ul', null, gets.map(function (t) { return h('li', null, t); }))),
-          h('div', { class: 'sf-col' },
-            h('h3', null, 'How to get it'),
-            h('p', null, 'Tap Get started and work through the four steps. Choose your race, set your pacing, then review your nutrition. Your race card is ready at the end.'),
-            h('p', null, "It's free, and you don't need an account. Your plan saves on this device only."),
-            h('p', null, 'Want a copy? You can email your race card to yourself as a PDF. Your plan leaves your device only if you ask: emailing your card, or sending us feedback. We also add up anonymous counts of visits, steps and race cards. They hold no name, no address and nothing from your plan. Turn on Do Not Track and we count nothing.')),
-          h('div', { class: 'sf-col' }, guideLinks(), truismLinks(), raceLinks(), workbookLinks())),
+        h('details', { class: 'sf-about' },
+          h('summary', null, h('h2', { id: 'about-h', tabindex: '-1' }, 'TRI Momentum - Race Day'), h('span', { class: 'sf-ind', 'aria-hidden': 'true' })),
+          h('div', { class: 'sf-cols' },
+            h('div', { class: 'sf-col' },
+              h('h3', null, 'What you get'),
+              h('ul', null, gets.map(function (t) { return h('li', null, t); }))),
+            h('div', { class: 'sf-col' },
+              h('h3', null, 'How to get it'),
+              h('p', null, 'Tap Get started and work through the four steps. Choose your race, set your pacing, then review your nutrition. Your race card is ready at the end.'),
+              h('p', null, "It's free, and you don't need an account. Your plan saves on this device only."),
+              h('p', null, 'Want a copy? You can email your race card to yourself as a PDF. Your plan leaves your device only if you ask: emailing your card, or sending us feedback. We also add up anonymous counts of visits, steps and race cards. They hold no name, no address and nothing from your plan. Turn on Do Not Track and we count nothing.'),
+              h('a', { class: 'sf-top', href: '#/', onclick: backToTop }, 'Back to the top')))),
+        h('div', { class: 'sf-menu' }, guideLinks(), workbookLinks(), raceLinks(), truismLinks())));
+    var end = h('div', { class: 'sitefoot sf-end' },
+      h('div', { class: 'sf-in' },
         h('div', { class: 'sf-legal' },
           h('p', null, 'A guide, not medical advice.'),
-          h('a', { class: 'sf-top', href: '#/', onclick: function (e) { e.preventDefault(); window.scrollTo(0, 0); document.querySelector('h1').focus({ preventScroll: true }); } }, 'Back to the top'))));
+          h('a', { class: 'sf-top', href: '#/', onclick: backToTop }, 'Back to the top'))));
+    return { top: top, end: end };
+  }
+
+  // "Learn more" on the front page: open the About accordion, scroll to it and focus its heading. The address does not change.
+  function openAbout(e) {
+    e.preventDefault();
+    var s = document.getElementById('about');
+    s.querySelector('details').open = true;
+    s.scrollIntoView({ block: 'start' });
+    s.querySelector('h2').focus({ preventScroll: true });
   }
 
   function home() {
@@ -522,7 +556,7 @@
           h('div', null,
             h('h1', { tabindex: '-1' }, 'Race with a plan.'),
             h('p', { class: 'lead' }, 'Pace targets and a timed nutrition plan for your triathlon, on one race card for your bike.'),
-            h('a', { class: 'more', href: '#about', onclick: function (e) { e.preventDefault(); var s = document.getElementById('about'); s.scrollIntoView({ block: 'start' }); s.querySelector('h2').focus({ preventScroll: true }); } }, 'Learn more', h('span', { class: 'sr-only' }, ' about the plan'))),
+            h('a', { class: 'more', href: '#about', onclick: openAbout }, 'Learn more', h('span', { class: 'sr-only' }, ' about the plan'))),
           h('div', { class: 'stepsblock' }, h('p', { class: 'label', id: 'steps-label' }, 'Four steps'),
           h('ol', { class: 'steps', 'aria-labelledby': 'steps-label' }, STEP_NAMES.map(function (t, i) { return stepItem(i + 1, t, { goal: i === 3 }); }))),
           h('div', { class: 'actions' },
@@ -1711,9 +1745,12 @@
     var at = document.activeElement;
     if (at && (at === btn || (panel && panel.contains(at)))) { setPlan(false); focusPlanButton(); }
   });
-  // Mount the footer's link area once, after the feedback band when there is one (it is hidden on github.io).
-  var footAnchor = document.getElementById('feedback') || document.getElementById('view');
-  footAnchor.parentNode.insertBefore(siteFooter(), footAnchor.nextSibling);
+  // Mount the footer once: the About accordion and the menu straight after the screen, then the feedback row (when there is one: it
+  // is hidden on github.io), then the legal row. Option E, 4 Dec 2026.
+  var foot = siteFooter();
+  view.parentNode.insertBefore(foot.top, view.nextSibling);
+  var fbRow = document.getElementById('feedback');
+  view.parentNode.insertBefore(foot.end, fbRow ? fbRow.nextSibling : foot.top.nextSibling);
   RD.stats.visit();
   render();
 })(this);
