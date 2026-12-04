@@ -1134,7 +1134,7 @@
       nutSec = h('section', { class: 'sec' },
         h('div', { class: 'sechead' }, h('p', { class: 'label' }, 'Nutrition'), h('a', { href: '#/fuel' }, 'Step 3')),
         // Both can show at once: the sweat line never hides the out-of-date notice.
-        fuelStale(r) ? h('p', { class: 'notice warn', role: 'status' }, 'Your splits, details or products changed since this plan. Open Nutrition to update it.') : null,
+        fuelStale(r) ? h('p', { class: 'notice warn', role: 'status' }, fuelBeforeServings(r) ? 'This plan was made before you could pick drink servings. Open Nutrition to update it.' : 'Your splits, details or products changed since this plan. Open Nutrition to update it.') : null,
         ownSweatBad() ? h('p', { class: 'notice warn', role: 'status' }, 'Add your sweat rate on ', h('a', { href: '#/fuel' }, 'step 3'), ', or use a typical value.') : null,
         legCard('Bike', f, 'bike'),
         legCard('Run', f, 'run'),
@@ -1381,8 +1381,8 @@
       var every = unreadable('choice.timing.' + leg + '.every') ? null : t.every;
       return { first: first == null ? null : first, every: every == null ? null : every };
     }
-    // The drink servings an hour (RD-005) join the input only when picked, so a plan saved before this existed is not
-    // called out of date for that alone. A blank pick is "not picked", never zero servings.
+    // The drink servings an hour (RD-005) join the input only when picked, so the key alone never calls an older plan out
+    // of date. An older plan with a drink is caught by fuelBeforeServings() instead. A blank pick is "not picked", never zero.
     if (drink && isNum(S.choice.drinkServings)) input.drinkServings = S.choice.drinkServings;
     var ownBike = own('bike');
     var ownRun = own('run');
@@ -1410,8 +1410,18 @@
   // A bad own sweat rate is said beside it, never instead of it (SWEAT_NEEDED), and step 3 refuses to re-plan until it is fixed.
   // A saved plan is out of date when what it was made from changed, or when the carb mix gate (RD-005) would now give a
   // different bike target: a plan saved at 90 g/h before the gate, with no confirmed mix, is not safe to carry off the phone.
+  // A plan with a drink saved before the athlete could pick drink servings (RD-005, owner decision 4 Dec 2026) is out of
+  // date: its gel times were worked out from the old fluid share, so they no longer match what step 3 plans. A plan with
+  // no drink, or one saved with servings (a number, 0 included), is not called out of date by this.
+  function fuelBeforeServings(r) {
+    var b = r && r.fuel && r.fuel.bike;
+    if (!b) return false;
+    var hadDrink = !!(b.drink || (r.fuel.carry && r.fuel.carry.drink));
+    return hadDrink && !isNum(b.drinkServings);
+  }
   function fuelStale(r) {
     if (!r || !r.fuel) return false;
+    if (fuelBeforeServings(r)) return true;
     var input = fuelInput().input;
     if (r.fuel.inputKey !== inputKey(input)) return true;
     var fresh = RD.fuel.planFuel(input);
