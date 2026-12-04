@@ -1037,6 +1037,10 @@ await page.context().close();
 // Scenario 4: a save from before this change (criterion 27). Isolation: fresh context. The fixture was captured from
 // main at 8ba9825. Only race.date is moved to a future day, which feeds no inputKey.
 const fixture = JSON.parse(await readFile(join(ROOT, '..', 'scripts', 'fixtures', 'save-before-four-step.json'), 'utf8'));
+// The fixture's drink plan predates drink servings, so it is out of date for that alone (RD-005). Scenarios that test
+// another rule start from this copy instead: the saved plan as the current code saves it with no servings picked (one
+// serving, the starting figure). Nothing in the input key changes, so only the rule a scenario tests can make it stale.
+const withServings = (save) => { const v = JSON.parse(JSON.stringify(save)); Object.assign(v.race.fuel.bike, { drinkServings: 1, drinkServingsChosen: 1 }); return v; };
 check(fixture.race.distance === 'standard' && fixture.race.start === '06:40' && fixture.race.transitionOpens === '05:30' && !!fixture.race.pace.inputKey && !!fixture.race.fuel.inputKey, 'The fixture is a Standard save with a start, a transition time, and a pace and nutrition plan, each with its inputKey');
 fixture.race.date = inDays(30);
 await fresh('old save', { init: { fn: ([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, arg: [KEY, JSON.stringify(fixture)] } });
@@ -1044,12 +1048,16 @@ await page.goto(base + '/index.html#/');
 await page.getByRole('heading', { name: /Sprint Cup/ }).waitFor();
 let ot = await appText();
 check(/All four steps done\./.test(ot) && /Olympic/.test(ot) && !/\bstandard\b/i.test(ot) && (await page.locator('li.step.done').count()) === 4, 'An old save shows S5 with steps 1 to 3 done, and Olympic');
-check(!CLOCK.test(ot) && !/Transition/i.test(ot) && !/Out of date/i.test(ot), 'Old save: no time of day, no "Transition", no out-of-date note on home');
+// The fixture's plan has a drink and was saved before drink servings existed, so it is out of date for that (RD-005,
+// owner decision 4 Dec 2026), and for nothing else: a water-only copy of it below is not out of date.
+check(!CLOCK.test(ot) && !/Transition/i.test(ot) && /Out of date/i.test(ot), 'Old save: no time of day, no "Transition", and an out-of-date note on home, because its drink plan was saved before drink servings');
 await page.goto(base + '/index.html#/card');
 ot = await appText();
-check(!CLOCK.test(ot) && !/Transition/i.test(ot) && !/changed since/i.test(ot) && /g\/hr/.test(ot) && /Finish \d:\d\d–\d:\d\d/.test(ot) && (await page.locator('.racecard .tl').count()) === 2, 'Old save: the card shows its pacing and nutrition with no time of day, no transition and no out-of-date notice');
+check(!CLOCK.test(ot) && !/Transition/i.test(ot) && !/changed since/i.test(ot) && /This plan was made before you could pick drink servings\. Open Nutrition to update it\./.test(ot) && /g\/hr/.test(ot) && /Finish \d:\d\d–\d:\d\d/.test(ot) && (await page.locator('.racecard .tl').count()) === 2, 'Old save: the card shows its pacing and nutrition with no time of day and no transition, and says the drink plan predates drink servings');
+check(/Your nutrition plan is out of date\. The emailed card will say so\./.test(ot), 'Old save: the email block says the plan is out of date, so the emailed card will say so');
+check(/^Drink: Sports drink$/.test((await page.locator('.racecard .tl .tlline').first().innerText()).trim()), 'Old save: the bike card names the drink alone, never a made-up servings count');
 const oldTT = await pdfText(false);
-check(!CLOCK.test(oldTT) && !/Transition/i.test(oldTT) && !/out of date/i.test(oldTT) && /g\/hr/.test(oldTT), 'Old save: the PDF has no time of day, no transition and no out-of-date line');
+check(!CLOCK.test(oldTT) && !/Transition/i.test(oldTT) && /g\/hr/.test(oldTT), 'Old save: the PDF has no time of day and no transition');
 check(/About 15 min before the start \(optional\)/.test(oldTT), 'Old save: the PDF still has the swim gel line, although the save has no preRaceMin');
 for (const hash of ['#/setup/1', '#/pacing/3', '#/fuel']) {
   await page.goto(base + '/index.html' + hash);
@@ -1060,6 +1068,24 @@ for (const hash of ['#/setup/1', '#/pacing/3', '#/fuel']) {
 await page.goto(base + '/index.html#/fuel');
 await page.reload();
 check(/Your gut handles\s*70 g\/hr/.test((await appText()).replace(/\n+/g, ' ')) && !/Out of date|changed since/i.test(await appText()), 'Old save: step 3 shows the saved gut figure as a summary');
+await page.context().close();
+
+// The same old save with water only on the bike: no drink, so drink servings never applied, and the four-step change
+// (criterion 27) must not call it out of date. Only the drink is taken out, in the plan and in its saved inputKey alike.
+const water = JSON.parse(JSON.stringify(fixture));
+water.choice.drink = 'none';
+water.race.fuel.bike.drink = 'water'; // what the old code saved for a plan with no drink
+water.race.fuel.bike.drinkShare = 0;
+water.race.fuel.carry.drink = null;
+const waterKey = JSON.parse(water.race.fuel.inputKey);
+waterKey.drink = null;
+water.race.fuel.inputKey = JSON.stringify(waterKey);
+await fresh('old save, water only', { init: { fn: ([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, arg: [KEY, JSON.stringify(water)] } });
+await page.goto(base + '/index.html#/');
+await page.getByRole('heading', { name: /Sprint Cup/ }).waitFor();
+check(!/Out of date/i.test(await appText()), 'Old save with water only: no out-of-date note on home');
+await page.goto(base + '/index.html#/card');
+check(!/changed since|before you could pick drink servings|out of date/i.test(await appText()), 'Old save with water only: no out-of-date notice on the card or by the email button');
 await page.context().close();
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1116,7 +1142,7 @@ await page.context().close();
 // with ONLY details.sweatTypical set to false and details.sweat left null; nothing else is changed. The plan is not
 // called out of date for it (criterion 27); home and the card say plainly what is needed, and step 3 makes no plan.
 const SWEAT_NEEDED = 'Add your sweat rate on step 3, or use a typical value.';
-const blankSweat = JSON.parse(JSON.stringify(fixture));
+const blankSweat = withServings(fixture);
 blankSweat.details.sweatTypical = false;
 blankSweat.details.sweat = null;
 await fresh('blank own sweat', { init: { fn: ([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, arg: [KEY, JSON.stringify(blankSweat)] } });
@@ -1152,7 +1178,7 @@ await page.context().close();
 // fixture's saved bike target is changed, so its input key still matches and the gate alone makes it stale. (2) The
 // fixture as captured is not called out of date for the gate (its target is 60, which the gate leaves alone). (3) The carb
 // type on My products is a choice that saves exactly what was picked, and starts on "Not sure".
-const oldRule = JSON.parse(JSON.stringify(fixture));
+const oldRule = withServings(fixture);
 oldRule.race.fuel.bike.target = 90;
 await fresh('mix gate, plan saved at 90', { init: { fn: ([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, arg: [KEY, JSON.stringify(oldRule)] } });
 await page.goto(base + '/index.html#/');
@@ -1160,7 +1186,7 @@ await page.getByRole('heading', { name: /Sprint Cup/ }).waitFor();
 check(/Out of date/i.test(await appText()), 'Mix gate: a plan saved at 90 g/h with no confirmed mix is called out of date on home');
 await page.context().close();
 
-await fresh('mix gate, fixture as captured', { init: { fn: ([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, arg: [KEY, JSON.stringify(fixture)] } });
+await fresh('mix gate, fixture as captured', { init: { fn: ([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, arg: [KEY, JSON.stringify(withServings(fixture))] } });
 await page.goto(base + '/index.html#/');
 await page.getByRole('heading', { name: /Sprint Cup/ }).waitFor();
 check(!/Out of date|changed since/i.test(await appText()), 'Mix gate: the captured save, whose target is already 60, is not called out of date');
@@ -1216,7 +1242,7 @@ const MAIL_STALE = 'Your nutrition plan is out of date. The emailed card will sa
 // In the PDF the sentence wraps in its narrow column, so it sits in two text strings.
 const hasStalePdf = (pdf) => /\(Nutrition plan out of date\. Update it\)[\s\S]*\(before race day\.\)/.test(pdf);
 const YELLOW = 'rgb(248, 196, 79)';
-const mailSave = () => { const v = JSON.parse(JSON.stringify(fixture)); v.race.date = inDays(30); return v; };
+const mailSave = () => { const v = withServings(fixture); v.race.date = inDays(30); return v; };
 const seedWith = (save) => ({ fn: ([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, arg: [KEY, JSON.stringify(save)] });
 const sendBtn = () => page.getByRole('button', { name: 'Email my race card', exact: true });
 const mailStatus = () => page.locator('.mail .mailnote');
