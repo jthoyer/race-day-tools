@@ -137,9 +137,9 @@ async function digest(text) {
 
 // Input { to, replyTo, text } and the env; output { ok, retry }. ok: the service took it. retry: worth trying again later.
 // Swapping provider changes this function and nothing else.
-// UNVERIFIED against Resend docs (the session could not reach resend.com): the endpoint, the Bearer header, and the
-// body shape { from, to, subject, text, reply_to }, with `to` as a string. The Reply-To field name `reply_to` is a
-// belief, not a check. Check each against https://resend.com/docs/api-reference/emails/send-email before this goes live.
+// Checked against https://resend.com/docs/api-reference/emails/send-email on 4 Dec 2026 (RD-083): POST to
+// https://api.resend.com/emails, an `Authorization: Bearer` key, and the body fields `from`, `to` (a string is allowed),
+// `subject`, `text` and `reply_to` (a string or an array of strings). Re-check if Resend changes its API.
 // The body has a `text` field only, never `html`, and no attachment.
 async function sendMail({ to, replyTo, text }, env, deps) {
   const ctl = new AbortController();
