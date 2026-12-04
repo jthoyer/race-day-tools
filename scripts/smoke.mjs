@@ -996,6 +996,13 @@ await page.locator('select').first().selectOption({ label: '30g' });
 const planText = await page.locator('.app').innerText();
 check(/The plan uses Gel at 30g a serve and /.test(planText) && /\bGel\b/.test(await page.locator('.tl .tlrow').first().innerText()), 'The "plan uses" line follows the carbs picked, and the rows still name the gel');
 check((await store()).choice.gelCarbs === 30, 'The picked gel carbs are saved exactly');
+// Drink servings (RD-005): picking none plans no drink, says so, and never claims the drink covers the gels or asks for one in the carry list.
+await page.locator('select').nth(2).selectOption('0');
+check((await store()).choice.drinkServings === 0, 'The picked drink servings are saved exactly, including none');
+check(/Drink: none planned/.test(await page.locator('.tl').first().innerText()) && !/the drink covers it/.test(await page.locator('.tl').first().innerText()) && !/servings? an hour of Sports drink for the bike/.test(await page.locator('.carry').innerText()), 'No drink servings: the bike card says none planned, and the carry list asks for no drink');
+await page.locator('select').nth(2).selectOption('2');
+check(/Drink: 2 servings of Sports drink an hour/.test(await page.locator('.tl').first().innerText()) && /2 servings an hour of Sports drink for the bike/.test(await page.locator('.carry').innerText()), 'Two drink servings show on the bike card and in the carry list');
+await page.locator('select').nth(2).selectOption('1');
 await page.locator('select').nth(1).selectOption({ label: 'Water only' });
 check(!/Drink: /.test(await page.locator('.tl').first().innerText()) && /^Drink to thirst/.test((await page.locator('.tl').first().locator('.tlline').first().innerText()).trim()) && /with water only\./.test(await page.locator('.app').innerText()), 'Water only shows no drink line on the bike card, and the "plan uses" line says water only');
 check(/water on the bike, water on the run\.$/.test((await page.locator('h2.planhead + p').innerText()).trim()), 'The summary line says "water on the bike" for water only');

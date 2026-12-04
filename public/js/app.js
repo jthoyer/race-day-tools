@@ -1286,12 +1286,12 @@
     if (!dn) return '';
     var n = f.bike.drinkServings;
     if (!isNum(n)) return 'Drink: ' + dn;
-    return n > 0 ? 'Drink: ' + servingsText(n) + ' of ' + dn + ' an hour' : 'Drink: none planned. ' + cap(dn) + ' is in your plan at 0 servings.';
+    return n > 0 ? 'Drink: ' + servingsText(n) + ' of ' + dn + ' an hour' : 'Drink: none planned';
   }
   var THIRST_LINE = 'Drink to thirst. Do not drink more than thirst asks for.';
   // One leg of the nutrition plan as a card (step 3 and the race card): the leg and its carbs an hour, the drink line on
-  // the bike, then each gel as a row with its time first and large and its km on the right (RD-025), then the bottles,
-  // sodium and top-up lines. The words match the old plan rows.
+  // the bike, then each gel as a row with its time first and large and its km on the right (RD-025), then the thirst line
+  // and the sodium on the product labels. The words match the old plan rows.
   function legCard(name, f, leg) {
     var L = f[leg];
     var gel = cap(gelName(f));
@@ -1304,7 +1304,7 @@
         kids.push(h('div', { class: 'tlrow' }, h('b', null, T.fmtHM(t)), h('span', null, gel), k ? h('span', { class: 'km' }, k) : null));
       });
     } else {
-      line(leg === 'bike' ? 'No gels needed: the drink covers it' : 'No gels needed; sports drink at aid stations if you want it.');
+      line(leg === 'bike' ? (f.bike.drinkServings > 0 ? 'No gels needed: the drink covers it' : 'No gels planned at your carb limit.') : 'No gels needed; sports drink at aid stations if you want it.');
     }
     if (leg === 'run') line('Water at each aid station');
     line(THIRST_LINE);
@@ -1688,7 +1688,7 @@
       h('ul', { class: 'carry' },
         h('li', null, p.carry.bikeGels + ' × ' + gelName(p) + ' on the bike'),
         h('li', null, p.carry.runGels + ' × ' + gelName(p) + ' for the run (T2 bag or race belt)'),
-        drinkName(p) ? h('li', null, (isNum(p.bike.drinkServings) ? servingsText(p.bike.drinkServings) + ' an hour of ' : '') + drinkName(p) + ' for the bike') : null));
+        drinkName(p) && p.bike.drinkServings !== 0 ? h('li', null, (isNum(p.bike.drinkServings) ? servingsText(p.bike.drinkServings) + ' an hour of ' : '') + drinkName(p) + ' for the bike') : null));
   }
 
   // ---------- products ----------
