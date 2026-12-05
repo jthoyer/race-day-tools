@@ -20,7 +20,7 @@
       solo: null, // the fuel tool used with no race: { distance, bikeMin, runMin, heat }
       products: null, // null means the generic starter products
       // timing: the athlete's own gel times per leg, { first, every } in minutes. Blank means our suggested times (RD-031).
-      choice: { gel: 'gel', drink: 'drink', gelCarbs: null, drinkCarbs: null, timing: { bike: { first: null, every: null }, run: { first: null, every: null } } }
+      choice: { gel: 'gel', drink: 'drink', gelCarbs: null, drinkCarbs: null, drinkServings: null, timing: { bike: { first: null, every: null }, run: { first: null, every: null } } }
     };
   }
 

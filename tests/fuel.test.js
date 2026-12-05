@@ -29,24 +29,72 @@ test('carbs never go above the gut figure, on any leg (RD-02-A1, RP-02-A2)', () 
   }
 });
 
-test('fluid never goes above the sweat rate (hyponatraemia guard, RD-02-W1)', () => {
-  for (const sweat of [0.2, 0.3, 0.5, 0.8, 1.2, 2.0, 3.0, null]) {
-    for (const heat of ['mild', 'warm', 'hot']) {
-      const p = F.planFuel({ ...base, sweat, heat });
-      const s = sweat == null ? F.TYPICAL_SWEAT[heat] : sweat;
-      assert.ok(p.bike.fluidPerHour <= s, `bike ${p.bike.fluidPerHour} > sweat ${s}`);
-      assert.ok(p.run.fluidPerHour <= s, `run ${p.run.fluidPerHour} > sweat ${s}`);
-      assert.ok(p.bike.fluidPerHour <= 1.0);
+// RD-005 (decided 4 Dec 2026, criterion 39(b) and (c)): the plan works out no fluid amount, sip, bottle count or sodium
+// target. These replace the tests of the fluid cap, the sips and the sodium top-up, which tested rules that are retired.
+test('the plan works out no fluid amount, sip, bottle count or sodium target', () => {
+  for (const heat of ['mild', 'warm', 'hot']) {
+    for (const sweat of [0.2, 1.2, 3.0, null]) {
+      const p = F.planFuel({ ...base, heat, sweat });
+      for (const leg of [p.bike, p.run]) {
+        for (const key of ['fluidPerHour', 'sipMl', 'drinkShare', 'bottlesAtStart', 'refills', 'sodiumTarget', 'sodiumShort']) {
+          assert.equal(key in leg, false, `${key} is gone`);
+        }
+      }
+      assert.equal('bottles' in p.carry, false);
+      assert.equal(p.sweat, sweat == null ? F.TYPICAL_SWEAT[heat] : sweat, 'the sweat rate still shows, as context');
     }
+  }
+  for (const gone of ['REPLACE', 'FLUID_FLOOR', 'FLUID_CEILING', 'BOTTLE_L', 'BOTTLES_ON_BIKE', 'SODIUM_PER_L', 'SODIUM_RANGE']) {
+    assert.equal(gone in F, false, `${gone} is not exported`);
   }
 });
 
-test('a drink too strong for the gut is diluted with water, with a warning', () => {
+test('a strong drink is held to the carb limit by fewer servings, never by adding water', () => {
   const strong = { id: 's', name: 'Strong', kind: 'drink', carbs: 90, sodium: 500, serveMl: 500 };
   const p = F.planFuel({ ...base, drink: strong });
-  assert.ok(p.bike.drinkShare < 1);
-  assert.ok(p.bike.drinkCarbsPerHour <= 70);
-  assert.ok(p.warnings.some((w) => /plain water/.test(w)));
+  assert.equal(p.bike.drinkServings, 0.5, '90 g a serve under a 60 g target: half a serving');
+  assert.equal(p.bike.drinkServingsChosen, 1);
+  assert.equal(p.bike.drinkCarbsPerHour, 45);
+  assert.ok(p.bike.drinkCarbsPerHour <= p.bike.target);
+  assert.ok(p.warnings.some((w) => /strong/.test(w) && /does not add water/.test(w)));
+  assert.ok(!p.warnings.some((w) => /plain water/.test(w)), 'no dilution line any more');
+  // A drink that is too strong for even half a serving plans none, and says so.
+  const huge = F.planFuel({ ...base, drink: { ...strong, carbs: 200 } });
+  assert.equal(huge.bike.drinkServings, 0);
+  assert.ok(huge.bike.carbsPerHour <= huge.bike.target);
+});
+
+test('the drink servings the athlete picks count towards carbs, and a blank is never read as zero', () => {
+  const none = F.planFuel({ ...base, drinkServings: 0 });
+  assert.equal(none.bike.drinkServings, 0);
+  assert.equal(none.bike.drinkCarbsPerHour, 0);
+  const two = F.planFuel({ ...base, drinkServings: 2 });
+  assert.equal(two.bike.drinkServings, 2);
+  assert.equal(two.bike.drinkCarbsPerHour, 2 * DRINK.carbs);
+  for (const blank of [undefined, null]) {
+    assert.equal(F.planFuel({ ...base, drinkServings: blank }).bike.drinkServings, F.DRINK_SERVINGS.start, 'not picked uses the starting figure');
+  }
+  for (const bad of [-1, 4.5, 0.25, NaN, Infinity, '1', '']) {
+    const r = F.planFuel({ ...base, drinkServings: bad });
+    assert.equal(r.ok, false, `servings ${JSON.stringify(bad)}`);
+    assert.ok(r.errors.some((e) => e.field === 'drinkServings'));
+  }
+  assert.equal(F.planFuel({ ...base, drink: null, drinkServings: 3 }).bike.drinkServings, 0, 'no drink, no servings');
+});
+
+test('whatever servings are picked, bike carbs never pass the gut figure, the target or the mix gate', () => {
+  for (const gut of [20, 45, 60, 90]) {
+    for (const carbs of [0, 20, 30, 60, 90, 200]) {
+      for (let servings = 0; servings <= 4; servings += 0.5) {
+        for (const o of [{}, MIX]) {
+          const p = F.planFuel({ ...base, ...o, bikeMin: 200, gut, drink: { ...DRINK, carbs, carbType: o.drink ? 'multi' : undefined }, drinkServings: servings });
+          assert.ok(p.ok, JSON.stringify(p.errors));
+          if (carbs > 0) assert.ok(p.bike.drinkCarbsPerHour <= p.bike.target + 1e-9, `drink ${carbs} x ${servings} over target ${p.bike.target}`);
+          assert.ok(p.bike.carbsPerHour <= gut, `gut ${gut}: ${p.bike.carbsPerHour}`);
+        }
+      }
+    }
+  }
 });
 
 // The worked example uses a glucose and fructose mix in both products and a bike leg over 2.5 h, so the carb mix gate
@@ -85,15 +133,6 @@ test('a tiny serve that cannot reach the target gives fewer doses and a warning,
   assert.ok(p.warnings.some((w) => /serve is small/.test(w)));
 });
 
-test('four sips an hour never pass the planned fluid or the sweat rate', () => {
-  for (let sweat = 0.2; sweat <= 3.0; sweat += 0.01) {
-    const s = Math.round(sweat * 100) / 100;
-    const p = F.planFuel({ ...base, sweat: s });
-    assert.ok(p.bike.sipMl * 4 <= p.bike.fluidPerHour * 1000 + 1e-9, `sweat ${s}: ${p.bike.sipMl} x 4 > ${p.bike.fluidPerHour} L`);
-    assert.ok(p.bike.sipMl * 4 <= s * 1000 + 1e-9);
-  }
-});
-
 test('a product with a blank number is refused, not read as zero', () => {
   assert.equal(F.planFuel({ ...base, drink: { ...DRINK, carbs: null } }).ok, false);
   assert.equal(F.planFuel({ ...base, drink: { ...DRINK, sodium: null } }).ok, false);
@@ -106,12 +145,13 @@ test('a low gut figure gets a training warning and stays capped', () => {
   assert.ok(p.bike.carbsPerHour <= 20);
 });
 
-test('sodium top-up is only suggested where it matters', () => {
-  const mild = F.planFuel({ ...base, distance: 'standard', bikeMin: 75, runMin: 50, heat: 'mild', drink: null });
-  assert.equal(mild.bike.sodiumShort, 0);
-  assert.equal(mild.run.sodiumShort, 0);
-  const hot = F.planFuel({ ...base, heat: 'hot', drink: null });
-  assert.ok(hot.bike.sodiumShort >= 150);
+test('sodium on the labels shows as product information, and no target or top-up is worked out', () => {
+  const p = F.planFuel({ ...base, heat: 'hot', drink: null });
+  assert.ok(p.bike.sodiumFromProducts >= 0);
+  assert.equal('sodiumTarget' in p.bike, false);
+  assert.equal('sodiumShort' in p.bike, false);
+  const d = F.planFuel({ ...base, drinkServings: 2 });
+  assert.equal(d.bike.sodiumFromProducts, Math.round((2 * DRINK.sodium + (d.bike.gels * GEL.sodium) / (base.bikeMin / 60)) / 10) * 10, 'it sums the label figures for the servings planned');
 });
 
 test('bad inputs are refused, not planned', () => {
@@ -204,7 +244,9 @@ test('pickOptions offers the loads and keeps an off-list figure, and ignores a b
 test('the gel times and their count are what they were before km was shown beside them (RD-025)', () => {
   const base = { heat: 'warm', gut: 60, sweat: null, gel: GEL, drink: DRINK };
   const a = F.planFuel({ ...base, distance: '70.3', bikeMin: 161, runMin: 114 });
-  assert.deepEqual(a.bike.gelTimes, [40, 115]);
+  // Re-pinned 4 Dec 2026 (RD-005): the drink now counts as the servings picked (one serving, 30 g an hour, by default), not a share of
+  // a worked-out fluid amount, so the gel count on the bike changes. The run times and the Olympic times did not.
+  assert.deepEqual(a.bike.gelTimes, [30, 80, 130]);
   assert.deepEqual(a.run.gelTimes, [15, 40, 65, 90]);
   assert.equal(a.distance, '70.3');
   const b = F.planFuel({ ...base, distance: 'standard', bikeMin: 70, runMin: 45 });
@@ -302,9 +344,8 @@ test('the optional gel before the swim comes from one named number, and the sent
 
 // Sprint and Ironman (18 Nov 2026). The ceilings for them are placeholders marked UNCHECKED in fuel.js; these tests pin
 // the safety rules, which must hold whatever the ceilings turn out to be.
-test('every distance has a carb ceiling, and sprint and Ironman plans keep the gut and sweat caps', () => {
+test('every distance has a carb ceiling, and sprint and Ironman plans keep the gut cap', () => {
   assert.deepEqual(Object.keys(F.CARB_CEILING).sort(), ['70.3', 'ironman', 'sprint', 'standard']);
-  const sweatLimit = { mild: 0.6, warm: 0.8, hot: 1.1 };
   for (const distance of ['sprint', 'ironman']) {
     const [bikeMin, runMin] = distance === 'sprint' ? [35, 22] : [380, 270];
     for (const gut of [0, 30, 60, 90, 120]) {
@@ -314,8 +355,6 @@ test('every distance has a carb ceiling, and sprint and Ironman plans keep the g
           assert.ok(p.ok, JSON.stringify(p.errors));
           assert.ok(p.bike.carbsPerHour <= gut && p.run.carbsPerHour <= gut, `${distance} gut ${gut}`);
           assert.ok(p.bike.carbsPerHour <= F.CARB_CEILING[distance].bike && p.run.carbsPerHour <= F.CARB_CEILING[distance].run);
-          const limit = sweat == null ? sweatLimit[heat] : sweat;
-          assert.ok(p.bike.fluidPerHour <= limit + 1e-9 && p.run.fluidPerHour <= limit + 1e-9, `${distance} fluid over sweat rate`);
         }
       }
     }
@@ -339,14 +378,6 @@ test('a long Ironman bike gives many gels, none in the last 10 minutes of a leg,
   assert.ok(p.bike.gels > 8);
   for (const t of p.bike.gelTimes) assert.ok(t <= 380 - F.END_GAP);
   for (const t of p.run.gelTimes) assert.ok(t <= 270 - F.END_GAP);
-});
-
-test('a sodium top-up is suggested for an Ironman as for a 70.3, and not for a mild sprint', () => {
-  const low = { ...base, gel: { ...F.DEFAULT_PRODUCTS[0], sodium: 0 }, drink: null, heat: 'mild', gut: 60 };
-  const iron = F.planFuel({ ...low, distance: 'ironman', bikeMin: 380, runMin: 270 });
-  const sprint = F.planFuel({ ...low, distance: 'sprint', bikeMin: 35, runMin: 22 });
-  assert.ok(iron.bike.sodiumShort > 0 || iron.run.sodiumShort > 0, 'Ironman top-up');
-  assert.equal(sprint.bike.sodiumShort + sprint.run.sodiumShort, 0);
 });
 
 // Pace feeds nutrition (RD-05-A1): the times pacing hands over must never be refused by the nutrition limits.

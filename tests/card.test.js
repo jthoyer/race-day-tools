@@ -68,7 +68,7 @@ test('sheet: heart rate and effort modes give bpm and the effort words', () => {
 test('sheet: nutrition per leg, gel times with their km, and the aid station line (A10b)', () => {
   const s = C.sheet(input());
   assert.equal(s.bike.carbs, '63 g/hr');
-  assert.equal(s.bike.note, 'Sip ~150 ml every 15 min');
+  assert.equal(s.bike.note, 'Drink: 1 serving an hour');
   assert.deepEqual(s.bike.gels, [{ t: '0:30', km: '~25 km' }, { t: '1:20', km: '~65 km' }]);
   assert.equal(s.run.carbs, '33 g/hr');
   assert.equal(s.run.note, 'Water at each aid station');
@@ -187,9 +187,9 @@ test('sheet: a failed or missing nutrition plan gives pace only, and no pace giv
 });
 
 test('sheet: a blank is never read as zero, and nothing prints NaN (risk 8)', () => {
-  const f = { ...fuel, bike: { ...fuel.bike, sipMl: null, carbsPerHour: undefined, gelTimes: [30, NaN, null, '50', 80, -5, Infinity] }, run: { ...fuel.run, carbsPerHour: null, gels: 0, gelTimes: [] } };
+  const f = { ...fuel, bike: { ...fuel.bike, drinkServings: null, carbsPerHour: undefined, gelTimes: [30, NaN, null, '50', 80, -5, Infinity] }, run: { ...fuel.run, carbsPerHour: null, gels: 0, gelTimes: [] } };
   const s = C.sheet(input({ fuel: f }));
-  assert.equal(s.bike.note, '', 'no sip line without a sip figure');
+  assert.equal(s.bike.note, '', 'no drink line without a servings figure');
   assert.equal(s.bike.carbs, '', 'no g/hr, not "0 g/hr"');
   assert.equal(s.run.carbs, '');
   assert.deepEqual(s.bike.gels.map((g) => g.t), ['0:30', '1:20'], 'only real times');
