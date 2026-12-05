@@ -97,6 +97,9 @@
       bike: null,
       run: null,
       stale: !!f && c.fuelStale === true,
+      // A pacing plan is on the card, so the card says it is an estimate (RD-048). A Sprint or Ironman adds its own line.
+      provisional: !!p,
+      limited: p ? P.limitedNote(race.distance || p.distance || (f && f.distance)) : '',
       kmNote: false
     };
 
@@ -145,6 +148,8 @@
   function notes(s) {
     var n = [];
     if (s.stale) n.push({ bold: true, text: STALE });
+    if (s.provisional) n.push({ bold: false, text: P.PROVISIONAL_NOTE });
+    if (s.limited) n.push({ bold: false, text: s.limited });
     n.push({ bold: false, text: 'Times are from the start of each leg.' });
     if (s.kmNote) n.push({ bold: false, text: P.KM_NOTE });
     n.push({ bold: false, text: 'Typical ranges, not medical advice.' });

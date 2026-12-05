@@ -913,6 +913,16 @@
     return h('div', { class: 'info', role: 'status', style: 'background:var(--go-bg);color:var(--go);font-weight:700' }, text);
   }
 
+  // Says every pacing target is an estimate (RD-048, criterion 39(d)): part 3 and the race card. The PDF reads the same words
+  // from card.js. A Sprint or Ironman adds the line about limited estimates.
+  function provisionalNote(distance) {
+    var more = RD.pace.limitedNote(distance);
+    // One inner div, as capNote has: .info lays its children in a row, so two paragraphs would sit side by side.
+    return h('div', { class: 'info warn', role: 'note' },
+      h('div', null,
+        h('p', null, h('b', null, RD.pace.PROVISIONAL_NOTE)),
+        more ? h('p', null, more) : null));
+  }
   function pacingTargets(r) {
     var p = RD.pace.planPace(paceInput());
     if (!p.ok) {
@@ -927,6 +937,7 @@
     var guide = RD.pace.T1[r.distance] ? r.distance : '70.3';
     return h('div', { class: 'stack' },
       title('Your pace targets', 'Hold these and you finish strong. Each is a range, not one number.'),
+      provisionalNote(r.distance),
       targetsBlock(p),
       h('section', { class: 'card' },
         h('p', { class: 'label' }, 'Your changeovers'),
@@ -1122,6 +1133,7 @@
           stat('Bike', bikeStat[0], bikeStat[1]),
           stat('Run', pace(p.run.pace), '/km')),
         h('p', null, 'Finish ', h('b', null, hm(p.finish))),
+        provisionalNote(r.distance),
         // The changeovers the finish includes: the athlete's own, or our guide (RD-031).
         p.t1 && p.t2 ? h('p', { class: 'small' }, 'Changeovers: T1 ' + hm(p.t1) + ' · T2 ' + hm(p.t2)) : null);
     } else {

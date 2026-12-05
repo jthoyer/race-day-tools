@@ -526,6 +526,7 @@ const targets = await page.locator('.targets').innerText();
 check(/175–185 W/.test(targets), 'Part 3 bike target is 175–185 W');
 check(/5:15–5:30 \/km/.test(targets), 'Part 3 run target is 5:15–5:30 /km');
 check(/FINISH\s*\n?\s*\d:\d\d–\d:\d\d/.test(targets), 'Part 3 finish is a range');
+check(/Provisional estimate, not a validated race target\./.test(await appText()) && !/especially limited/.test(await appText()), 'Part 3 says the targets are a provisional estimate, and a 70.3 has no limited-distance line (RD-048)');
 check(!CLOCK.test(await appText()) && !/Add a start time|About \d/.test(await appText()), 'Part 3 has no finish time of day and no "Add a start time"');
 check(await page.getByText('How we got these').isVisible() && (await page.locator('details.why').evaluate((e) => e.open)) && /not medical advice/i.test(await appText()), 'Part 3 shows how we got these, open, and says not medical advice');
 check(await page.getByText(/your CSS \(your steady pool pace\) of 1:45/).isVisible(), 'Part 3 says what CSS is where it first uses it');
@@ -811,6 +812,8 @@ check(cardRows.length === 3 && /^0:30 Gel ~\d+ km$/.test(cardRows[0]), 'The card
 check((await page.locator('.racecard p.notice.go').count()) === 1 && (await page.locator('.racecard p.notice.go').innerText()).replace(/\s+/g, ' ').trim() === kmNote && (await page.getByRole('link', { name: 'Change gel times' }).isVisible()), 'The card has the go-by-the-clock note once, and "Change gel times"');
 check(await page.getByRole('link', { name: 'Change gel times' }).evaluate((e) => e.getBoundingClientRect().height >= 44), 'The card\'s "Change gel times" link is at least 44 px high');
 check(/^Drink: \d+(\.5)? servings? of Sports drink an hour$/.test((await page.locator('.racecard .tl .tlline').first().innerText()).trim()), 'The card names the drink and its servings in the first line of the bike leg card');
+check((await page.locator('.racecard').innerText()).includes('Provisional estimate, not a validated race target.') && !/especially limited/.test(await page.locator('.racecard').innerText()), 'The race card says the pacing is a provisional estimate (RD-048)');
+check((await pdfText(false)).includes('Provisional estimate, not a validated race target.'), 'The emailed PDF says the pacing is a provisional estimate (RD-048)');
 check(!/typical/i.test(card) && !/Countdown|Debrief|Coming later/.test(card) && /not medical advice/i.test(await appText()), 'The card has no "(typical)", no Countdown or Debrief, and says not medical advice');
 check((await page.locator('.btn:not(.ghost)').count()) === 1 && (await page.locator('.btn:not(.ghost)').innerText()).includes('Email my race card') && (await page.getByRole('button', { name: 'Print top-tube card' }).count()) === 0, 'With pacing and nutrition saved, the email button is the one yellow action, and there is no Print button');
 // Spec criterion 36: the race card links to the Gumroad pack as an outline button. A plain link: not clicked here, so no
