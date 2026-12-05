@@ -170,7 +170,7 @@ All of these sit at the top of `pace.js` and `fuel.js`, each marked `UNCHECKED`.
 | Heart-rate and effort targets | `BIKE_HR`, `RUN_HR`, `EFFORT` | see file |
 | Bike speed model | `BIKE_MODEL`, `COURSE_TIME` | CdA 0.29, Crr 0.005, rolling +4%, hilly +10% |
 | Changeovers, our guide | `T1`, `T2` | 70.3: T1 4–5, T2 2–4 min; Olympic: T1 2–3, T2 1–2 min (they add up to the old combined 6–9 and 3–5); Sprint: T1 1–2, T2 1–2; Ironman: T1 5–8, T2 3–6 |
-| Taper length | `TAPER` | guide 14 days for a 70.3, 10 for an Olympic or a Sprint, 21 for an Ironman; offered 10, 14, 21; a picked day 1–42 days out |
+| Taper length | `TAPER` | guide 14 days for a 70.3, 10 for an Olympic or a Sprint, 21 for an Ironman, shown as a starting point, not a rule (criterion 39(f)); offered 10, 14, 21; a picked day 1–42 days out |
 | Gel before the swim | `PRE_SWIM_GEL_MIN` | 15 minutes, optional; shown on the race card PDF beside the swim |
 | Carb mix gate (built 4 Dec 2026) | `MIX_FREE_CARBS`, `MIX_LONG_BIKE_MIN` | bike 60 g/h unless the leg is over 150 min and every product is a confirmed glucose and fructose mix |
 | Carb ceilings | `CARB_CEILING` | 70.3: bike 90, run 60 g/h; Olympic: 60, 30; Sprint: 60, 30 (copied from Olympic); Ironman: 90, 60 (copied from 70.3) |
