@@ -681,6 +681,7 @@ const bikeTile = (/(\d:\d\d)/.exec(tiles[1]) || [])[1];
 const splitsSaved = (await store()).race.splits;
 check(!!bikeTile && bikeTile === `${Math.floor(splitsSaved.bike / 60)}:${String(splitsSaved.bike % 60).padStart(2, '0')}` && (await page.locator('.tl').first().locator('.tlrow').count()) > 0, 'The bike tile is the time the plan uses (the saved split)');
 check(/Capped at what your gut has trained: 70 g an hour/.test(fuelText) && /not medical advice/i.test(fuelText), 'Step 3 shows the gut cap and not medical advice');
+check(fuelText.includes('A planning guide built from your own numbers. Not medical advice or a nutrition prescription.') && fuelText.includes('Stop and get medical help for serious, unusual or worsening symptoms.'), 'Step 3 shows the fuelling stance line (RD-087)');
 check(!/NaN|undefined|null/.test(fuelText), 'Step 3 shows no NaN, undefined or null');
 const summary = (await page.locator('h2.planhead + p').innerText()).trim();
 const rowsN = await page.locator('.tl .tlrow').count();
@@ -815,6 +816,7 @@ check(/^Drink: \d+(\.5)? servings? of Sports drink an hour$/.test((await page.lo
 check((await page.locator('.racecard').innerText()).includes('Provisional estimate, not a validated race target.') && !/especially limited/.test(await page.locator('.racecard').innerText()), 'The race card says the pacing is a provisional estimate (RD-048)');
 check((await pdfText(false)).includes('Provisional estimate, not a validated race target.'), 'The emailed PDF says the pacing is a provisional estimate (RD-048)');
 check(!/typical/i.test(card) && !/Countdown|Debrief|Coming later/.test(card) && /not medical advice/i.test(await appText()), 'The card has no "(typical)", no Countdown or Debrief, and says not medical advice');
+check((await appText()).includes('A planning guide built from your own numbers. Not medical advice or a nutrition prescription. Take questions about your plan to a coach or sports dietitian.'), 'The race card shows the fuelling stance line (RD-087)');
 check((await page.locator('.btn:not(.ghost)').count()) === 1 && (await page.locator('.btn:not(.ghost)').innerText()).includes('Email my race card') && (await page.getByRole('button', { name: 'Print top-tube card' }).count()) === 0, 'With pacing and nutrition saved, the email button is the one yellow action, and there is no Print button');
 // Spec criterion 36: the race card links to the Gumroad pack as an outline button. A plain link: not clicked here, so no
 // request is made, and the email button stays the one yellow action (the check above).

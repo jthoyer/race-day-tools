@@ -987,7 +987,8 @@
       emailBlock(r),
       packBlock(r),
       nextAction,
-      note('Typical ranges, not medical advice.'));
+      note('Typical ranges, not medical advice.'),
+      note(RD.fuel.ADVICE_NOTE));
   }
 
   // ---------- the Race Weekend Operations Pack (criterion 36) ----------
@@ -1703,7 +1704,8 @@
       h('div', null,
         h('p', null, 'Capped at what your gut has trained: ' + p.gut + ' g an hour. Your ' + (p.sweatTypical ? 'typical ' : '') + 'sweat rate is ' + p.sweat + ' L an hour. It is context, not an intake target.'),
         p.warnings.length ? h('ul', null, p.warnings.map(function (w) { return h('li', null, w); })) : null,
-        h('p', null, h('b', null, 'Typical ranges, not medical advice.'), ' Practise this plan in training first. Drink to thirst, and no more than thirst asks for.')));
+        h('p', null, h('b', null, 'Typical ranges, not medical advice.'), ' Practise this plan in training first. Drink to thirst, and no more than thirst asks for.'),
+        h('p', { class: 'advice' }, RD.fuel.ADVICE_NOTE)));
   }
   // The packing list. It lives in the "Your fuel" card, under the choice that changes it.
   function carryList(p) {
