@@ -584,3 +584,8 @@ test('own gel times: with every mix, distance, gut figure, bike time and timing,
     }
   }
 });
+
+test('the fuelling stance line is the owner\'s approved wording, and sets no figure (RD-087)', () => {
+  assert.equal(F.ADVICE_NOTE, 'A planning guide built from your own numbers. Not medical advice or a nutrition prescription. Take questions about your plan to a coach or sports dietitian. Stop and get medical help for serious, unusual or worsening symptoms.');
+  assert.doesNotMatch(F.ADVICE_NOTE, /\d/);
+});

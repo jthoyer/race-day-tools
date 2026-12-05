@@ -62,6 +62,10 @@
   // UNCHECKED. The optional gel before the swim start, in minutes. Shown beside the swim on the race card and in the
   // emailed PDF, so the number lives here and nowhere else.
   var PRE_SWIM_GEL_MIN = 15;
+  // The fuelling stance (RD-087, the owner's approved wording, 5 Dec 2026): one line, the same in the app and in the
+  // 70.3 Fuel Rehearsal Workbook. Words, not a figure. Step 3 and the race card read it from here.
+  var ADVICE_NOTE = 'A planning guide built from your own numbers. Not medical advice or a nutrition prescription. ' +
+    'Take questions about your plan to a coach or sports dietitian. Stop and get medical help for serious, unusual or worsening symptoms.';
 
   // Generic starting products, not any brand. They show as starters until the person edits their products (RD-02-A3, RD-02-W2).
   var DEFAULT_PRODUCTS = [
@@ -326,6 +330,7 @@
     spread: spread,
     END_GAP: END_GAP,
     PRE_SWIM_GEL_MIN: PRE_SWIM_GEL_MIN,
+    ADVICE_NOTE: ADVICE_NOTE,
     TIMING_EVERY: TIMING_EVERY,
     hasTiming: hasTiming,
     timingError: timingError,
