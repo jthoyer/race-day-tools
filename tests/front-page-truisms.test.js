@@ -81,16 +81,30 @@ test('T-files: the landscape pictures are gone, and each entry is the same words
   }
 });
 
-test('T-live: the fuelling truism holds the owner\'s strings exactly, as two toned cards', () => {
+test('T-live: the fuelling truism holds the owner\'s strings, reworded without a figure (criterion 39(e)), as two toned cards', () => {
   const e = LIVE[12];
   assert.equal(e.id, 'd07-fuelling-and-hydration');
   assert.equal(e.headline, 'Fuelling is a trained skill. 70.3 is an eating contest.');
   assert.equal(e.body, 'What, when, and how much you consume is calculated and rehearsed in training. Standard forgives minor fuelling errors; 70.3 will completely sink under-fuelled athletes.');
   assert.deepEqual(e.cards, [
-    { label: 'STANDARD FUEL', detail: '~60 g/hr carbs · Electrolyte sip · Fast burn', value: '60 g / HR', tone: 'lime' },
-    { label: '70.3 FUEL', detail: '60–90 g/hr carbs · 500–1000 mg sodium · Gut lock', value: '60–90 g / HR', tone: 'lavender' }
+    { label: 'STANDARD FUEL', detail: 'Carbs every hour · Drink to thirst · Fast burn', value: 'PLAN YOUR CARBS', tone: 'lime' },
+    { label: '70.3 FUEL', detail: 'Only the carbs your gut has trained for · Gut lock', value: 'TRAIN YOUR GUT', tone: 'lavender' }
   ]);
   assert.equal(T.TAGLINE, 'Helping Triathletes shift gear');
+});
+
+// Criterion 39(e), RD-005: the four truisms that carried a figure no source backs say it without a number, on the front
+// page and on their card pages alike (the parity test above holds the two together).
+test('T-reworded: no front page truism carries the unsupported FTP shares, sodium amount, carb totals, taper weeks or 105% cap', () => {
+  const words = (e) => [e.headline, e.body].concat(...e.cards.map((c) => [c.label, c.detail, c.value])).join(' | ');
+  for (const e of LIVE) {
+    const w = words(e);
+    assert.doesNotMatch(w, /% FTP|\bmg\b|g\/hr|g \/ HR|105%|WEEKS 15/i, `${e.id}: ${w}`);
+  }
+  const byId = Object.fromEntries(LIVE.map((e) => [e.id, e]));
+  assert.equal(byId['d01-03-race-courses-and-conditions'].cards[0].value, 'CAP YOUR WATTS');
+  assert.equal(byId['d01-04-choosing-and-sequencing-races'].cards[2].label, 'FINAL WEEKS');
+  assert.match(byId['d01-01-race-formats-standard-vs-70-3'].cards[1].detail, /BELOW THRESHOLD/);
 });
 
 test('T-pick: every value of r gives a valid index, and floor(r * 13) inside [0, 1)', () => {
