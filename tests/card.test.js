@@ -103,8 +103,31 @@ test('the swim gel time is the one in fuel.js, never a number of the PDF\'s own'
 
 test('notes: the words under "How to use" (A10c)', () => {
   const n = C.notes(C.sheet(input()));
-  assert.deepEqual(n.map((x) => x.text), ['Times are from the start of each leg.', P.KM_NOTE, 'Typical ranges, not medical advice.']);
+  assert.deepEqual(n.map((x) => x.text), [P.PROVISIONAL_NOTE, 'Times are from the start of each leg.', P.KM_NOTE, 'Typical ranges, not medical advice.']);
   assert.equal(P.KM_NOTE, 'Go by the clock. Never take a gel earlier than its time. Km are a guide, from an even pace.');
+});
+
+// RD-048, criterion 39(d): every pacing target is an estimate, and a Sprint or an Ironman says its estimates are more limited.
+test('notes: a pacing plan on the card says it is a provisional estimate, and a Sprint or Ironman adds the limited line', () => {
+  assert.equal(P.PROVISIONAL_NOTE, 'Provisional estimate, not a validated race target.');
+  assert.equal(P.LIMITED_DISTANCE_NOTE, "Estimates for this distance are especially limited. Use your own judgement and your coach's.");
+  const texts = (o) => C.notes(C.sheet(input(o))).map((x) => x.text);
+  for (const distance of ['standard', '70.3']) {
+    const t = texts({ race: { ...RACE, distance, pace, fuel } });
+    assert.ok(t.includes(P.PROVISIONAL_NOTE), distance);
+    assert.ok(!t.includes(P.LIMITED_DISTANCE_NOTE), `${distance} has no limited line`);
+  }
+  for (const distance of ['sprint', 'ironman']) {
+    const t = texts({ race: { ...RACE, distance, pace, fuel } });
+    assert.deepEqual(t.slice(0, 2), [P.PROVISIONAL_NOTE, P.LIMITED_DISTANCE_NOTE], distance);
+  }
+  // No pacing plan, no pacing target, so nothing to call an estimate.
+  const none = texts({ pace: null, race: { ...RACE, pace: null, fuel } });
+  assert.ok(!none.includes(P.PROVISIONAL_NOTE) && !none.includes(P.LIMITED_DISTANCE_NOTE));
+  // No number in the pacing plan changes: the words are added around it.
+  assert.deepEqual(pace.bike.watts, [175, 185]);
+  assert.equal(P.limitedNote('70.3'), '');
+  assert.equal(P.limitedNote(undefined), '');
 });
 
 test('notes: the out-of-date line shows when, and only when, the plan is out of date (A10d)', () => {

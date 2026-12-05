@@ -270,6 +270,12 @@
   // It is a guide only. Time is the rule for fuel, so nothing in the plan is worked out from this number.
   // A blank, unreadable or zero leg time gives null, never a km. A time past the end is held at the whole leg.
   var KM_NOTE = 'Go by the clock. Never take a gel earlier than its time. Km are a guide, from an even pace.'; // the owner's wording, 8-9 Nov 2026
+  // RD-048, decided 4 Dec 2026 (criterion 39(d)). No range in this file is checked against a named source, so every place that shows a
+  // pacing target says it is an estimate. A Sprint or an Ironman adds a second line, because those rows are first guesses
+  // (see the notes above BIKE_IF). The words are here so pacing part 3, the race card and the emailed PDF cannot differ.
+  var PROVISIONAL_NOTE = 'Provisional estimate, not a validated race target.';
+  var LIMITED_DISTANCE_NOTE = "Estimates for this distance are especially limited. Use your own judgement and your coach's.";
+  function limitedNote(distance) { return distance === 'sprint' || distance === 'ironman' ? LIMITED_DISTANCE_NOTE : ''; }
   function kmAt(distance, leg, minutesIn, legMinutes) {
     function isNum(v) { return typeof v === 'number' && isFinite(v); }
     if (!Object.prototype.hasOwnProperty.call(LEGS, distance) || (leg !== 'bike' && leg !== 'run')) return null;
@@ -283,6 +289,9 @@
     DISTANCE_MESSAGE: DISTANCE_MESSAGE,
     kmAt: kmAt,
     KM_NOTE: KM_NOTE,
+    PROVISIONAL_NOTE: PROVISIONAL_NOTE,
+    LIMITED_DISTANCE_NOTE: LIMITED_DISTANCE_NOTE,
+    limitedNote: limitedNote,
     LIMITS: LIMITS,
     T1: T1,
     T2: T2,
