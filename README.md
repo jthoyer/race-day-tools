@@ -190,6 +190,8 @@ The front page truisms (18 Nov 2026) carry figures too: the owner's content, in 
 5. 70.3 "60-90 g/hr carbs", against `CARB_CEILING` 70.3: 90 on the bike but 60 on the run, and shown with no word that the plan never passes the gut figure the athlete enters.
 6. For the owner, not a disagreement: "Weeks 15 to 16: sharp taper" before a week 18 race, against the `TAPER` guide (14 days for a 70.3, 10 for an Olympic), and "105% watts cap", which does not say 105% of what.
 
+Reworded 5 Dec 2026 (criterion 39(e) in [docs/spec.md](docs/spec.md)): the six figures above are gone from the truisms, on the front page and on their card pages. The research notes are unchanged.
+
 **Email must not go live while these ranges are marked UNCHECKED (RD-005):** the PDF carries them off the device and has no DRAFT mark (the owner decided no DRAFT mark, 13 Nov 2026).
 
 Good places to check them: the ACSM position stands on nutrition and on fluid replacement, and the consensus statements on exercise-associated hyponatraemia. [docs/source-register.md](docs/source-register.md) lists every range with the source read so far (the 2026 UCI cycling statement and a 2023 taper meta-analysis), what each covers, and why every row is still UNCHECKED.

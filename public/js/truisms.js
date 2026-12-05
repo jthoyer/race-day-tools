@@ -40,8 +40,8 @@
       headline: "Standard is hard. 70.3 is patient.",
       body: "Standard rewards a high ceiling near the redline. 70.3 rewards durability, disciplined pacing, and gut tolerance across hours.",
       cards: [
-        { label: "51.5 KM TOTAL", detail: "1.5k Swim \u00b7 40k Bike \u00b7 10k Run \u00b7 ~90% FTP \u00b7 THRESHOLD CEILING", value: "STANDARD", tone: 'lime' },
-        { label: "113 KM TOTAL", detail: "1.9k Swim \u00b7 90k Bike \u00b7 21.1k Run \u00b7 ~75\u201380% FTP \u00b7 DURABILITY \u00b7 SUSTAINED FUEL & HYDRATION", value: "70.3 (MIDDLE DISTANCE)", tone: 'lavender' }
+        { label: "51.5 KM TOTAL", detail: "1.5k Swim \u00b7 40k Bike \u00b7 10k Run \u00b7 THRESHOLD CEILING", value: "STANDARD", tone: 'lime' },
+        { label: "113 KM TOTAL", detail: "1.9k Swim \u00b7 90k Bike \u00b7 21.1k Run \u00b7 BELOW THRESHOLD \u00b7 DURABILITY \u00b7 SUSTAINED FUEL & HYDRATION", value: "70.3 (MIDDLE DISTANCE)", tone: 'lavender' }
       ] },
     { id: "d01-02-race-rules-drafting-penalties-equipment", kind: 'live',
       headline: "The draft zone is a box, not a suggestion.",
@@ -55,7 +55,7 @@
       headline: "Pace the profile, not the distance.",
       body: "Hills, wind and heat rewrite your target numbers. Cap your power into headwind climbs, stay tucked on descents, and protect the run.",
       cards: [
-        { label: "CLIMB & HEADWIND", detail: "Surging to protect speed spikes lactate. Cap power and spin smooth.", value: "CAP WATTS AT 105%", tone: 'lime' },
+        { label: "CLIMB & HEADWIND", detail: "Surging to protect speed spikes lactate. Cap power and spin smooth.", value: "CAP YOUR WATTS", tone: 'lime' },
         { label: "FLAT & TAILWIND", detail: "Aerodynamics matter most at high speed. Keep head down and stay tucked.", value: "HOLD AERO POSITION", tone: 'lavender' },
         { label: "DESCENT & RUN OUT", detail: "Hydrate, ingest sodium, and arrive in T2 with fresh running legs.", value: "SAVE THE RUN", tone: 'lavender' }
       ] },
@@ -65,7 +65,7 @@
       cards: [
         { label: "WEEK 6 \u00b7 C-RACE", detail: "Train through \u00b7 zero taper", value: "KIT REHEARSAL", tone: 'lavender' },
         { label: "WEEK 12 \u00b7 B-RACE", detail: "Standard distance at target watts. 3-day freshener.", value: "PACE SIMULATION", tone: 'lavender' },
-        { label: "WEEKS 15\u201316", detail: "", value: "SHARP TAPER", tone: 'lavender' },
+        { label: "FINAL WEEKS", detail: "", value: "SHARP TAPER", tone: 'lavender' },
         { label: "WEEK 18 \u00b7 A-RACE", detail: "One true peak per season. 100% recovered, fully rehearsed, execution-focused.", value: "TARGET PEAK", tone: 'lime' }
       ] },
     { id: "d01-05-race-logistics-and-travel", kind: 'live',
@@ -131,8 +131,8 @@
       headline: 'Fuelling is a trained skill. 70.3 is an eating contest.',
       body: 'What, when, and how much you consume is calculated and rehearsed in training. Standard forgives minor fuelling errors; 70.3 will completely sink under-fuelled athletes.',
       cards: [
-        { label: 'STANDARD FUEL', detail: '~60 g/hr carbs \u00b7 Electrolyte sip \u00b7 Fast burn', value: '60 g / HR', tone: 'lime' },
-        { label: '70.3 FUEL', detail: '60\u201390 g/hr carbs \u00b7 500\u20131000 mg sodium \u00b7 Gut lock', value: '60\u201390 g / HR', tone: 'lavender' }
+        { label: 'STANDARD FUEL', detail: 'Carbs every hour \u00b7 Drink to thirst \u00b7 Fast burn', value: 'PLAN YOUR CARBS', tone: 'lime' },
+        { label: '70.3 FUEL', detail: 'Only the carbs your gut has trained for \u00b7 Gut lock', value: 'TRAIN YOUR GUT', tone: 'lavender' }
       ] }
   ];
 
