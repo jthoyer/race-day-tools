@@ -81,16 +81,35 @@ test('T-files: the landscape pictures are gone, and each entry is the same words
   }
 });
 
-test('T-live: the fuelling truism holds the owner\'s strings exactly, as two toned cards', () => {
+// Reworded 5 Dec 2026 (RD-048, criterion 39(e)): the figures with no checked source are gone from the fuelling truism. The headline
+// and body are still the owner's exact words.
+test('T-live: the fuelling truism holds its strings exactly, as two toned cards', () => {
   const e = LIVE[12];
   assert.equal(e.id, 'd07-fuelling-and-hydration');
   assert.equal(e.headline, 'Fuelling is a trained skill. 70.3 is an eating contest.');
   assert.equal(e.body, 'What, when, and how much you consume is calculated and rehearsed in training. Standard forgives minor fuelling errors; 70.3 will completely sink under-fuelled athletes.');
   assert.deepEqual(e.cards, [
-    { label: 'STANDARD FUEL', detail: '~60 g/hr carbs · Electrolyte sip · Fast burn', value: '60 g / HR', tone: 'lime' },
-    { label: '70.3 FUEL', detail: '60–90 g/hr carbs · 500–1000 mg sodium · Gut lock', value: '60–90 g / HR', tone: 'lavender' }
+    { label: 'STANDARD FUEL', detail: 'Carbs you have practised · Drink to thirst · Fast burn', value: 'YOUR GUT FIGURE', tone: 'lime' },
+    { label: '70.3 FUEL', detail: 'More carbs across more hours · Drink to thirst · Gut lock', value: 'NEVER PAST YOUR GUT FIGURE', tone: 'lavender' }
   ]);
   assert.equal(T.TAGLINE, 'Helping Triathletes shift gear');
+});
+
+// RD-048, criterion 39(e): four truisms carried a figure with no checked source. They are reworded without it, in the list and in
+// their card pages alike. This stops one coming back in either place.
+test('T-figures: the four reworded truisms carry none of the unchecked figures, in the list or on their pages', () => {
+  const gone = ['~90% FTP', '75\u201380% FTP', '105%', '500\u20131000 mg', '60\u201390 g', '~60 g/hr', '60 g / HR', 'SHARP TAPER', 'WEEKS 15\u201316', 'ingest sodium'];
+  const ids = ['d01-01-race-formats-standard-vs-70-3', 'd01-03-race-courses-and-conditions', 'd01-04-choosing-and-sequencing-races', 'd07-fuelling-and-hydration'];
+  for (const id of ids) {
+    const e = LIVE.find((x) => x.id === id);
+    assert.ok(e, id);
+    const listText = JSON.stringify(e);
+    const pageText = fs.readFileSync(path.join(CARD_DIR, id + '.html'), 'utf8').replace(/&amp;/g, '&');
+    for (const g of gone) {
+      assert.ok(!listText.includes(g), `${id}: the list still says ${g}`);
+      assert.ok(!pageText.includes(g), `${id}: the page still says ${g}`);
+    }
+  }
 });
 
 test('T-pick: every value of r gives a valid index, and floor(r * 13) inside [0, 1)', () => {
