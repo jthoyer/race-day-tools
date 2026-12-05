@@ -715,7 +715,8 @@
           h('p', { class: 'small center' }, 'Saved on this device as you go.'))));
   }
 
-  // Taper length (RD-011, RD-031): one tap for 10, 14 or 21 days, or pick the day it starts. Our guide is marked.
+  // Taper length (RD-011, RD-031): one tap for 10, 14 or 21 days, or pick the day it starts. Our guide is marked
+  // "suggested", and the help line calls it a starting point, not a rule for the distance (criterion 39(f), RD-005).
   // A picked day must fall 1 to 42 days before race day (pace.js, TAPER.limits); anything else is refused, not saved.
   // The controls alone, so the race strip and the race card header share one set of rules. The countdown and the
   // taper choices left step 1 on 16 Nov 2026: they start at step 2, in the strip.
@@ -728,7 +729,7 @@
     var dateErr = errors['race.taperDate'];
     return [
       h('p', { class: 'label' }, 'Taper length'),
-      RD.ui.choice(opts.map(function (n) { return { value: n, label: n + ' days' + (n === guide ? ' (our guide)' : '') }; }), picked,
+      RD.ui.choice(opts.map(function (n) { return { value: n, label: n + ' days' + (n === guide ? ' (suggested)' : '') }; }), picked,
         function (v) { delete errors['race.taperDate']; delete raw['race.taperDate']; set('race.taperDays', v === guide ? null : v); refresh(); }, 'pill', 'Taper length'),
       h('div', { class: 'row-wrap' },
         h('label', { class: 'field', for: 'f-race-taperDate' }, 'Or pick the day your taper starts',
@@ -752,8 +753,8 @@
             }
           })),
         dateErr ? h('p', { class: 'error', id: 'f-race-taperDate-err', role: 'alert' }, dateErr) : null),
-      h('p', { class: 'help' }, 'We count back from race day. Our guide is ' + guide + ' days for ' + (DIST_ARTICLE[r.distance] || DIST_ARTICLE['70.3']) + ' race' +
-        (tp.own ? '. You chose ' + tp.len + '.' : '.') + ' If your coach says otherwise, go with your coach.')];
+      h('p', { class: 'help' }, 'We count back from race day. ' + guide + ' days is a starting point for ' + (DIST_ARTICLE[r.distance] || DIST_ARTICLE['70.3']) +
+        ' race, not a rule. Change it to suit your training.' + (tp.own ? ' You chose ' + tp.len + '.' : '') + ' If your coach says otherwise, go with your coach.')];
   }
 
   function paceInput() {

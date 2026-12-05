@@ -793,7 +793,7 @@ await page.locator('#f-race-name').fill('Spring 70.3');
 await page.getByLabel('Race date').fill(inDays(20));
 await hero.getByRole('button', { name: 'Done' }).click();
 await editTaper.click();
-check((await editTaper.getAttribute('aria-expanded')) === 'true' && (await hero.getByRole('button', { name: /14 days/ }).getAttribute('aria-pressed')) === 'true' && /14 days \(our guide\)/.test(await hero.getByRole('button', { name: /14 days/ }).innerText()), 'Edit taper opens the taper choices and marks our guide');
+check((await editTaper.getAttribute('aria-expanded')) === 'true' && (await hero.getByRole('button', { name: /14 days/ }).getAttribute('aria-pressed')) === 'true' && /14 days \(suggested\)/.test(await hero.getByRole('button', { name: /14 days/ }).innerText()), 'Edit taper opens the taper choices and marks our guide');
 const taperLine = await hero.locator('.taper .bt').innerText();
 await hero.getByRole('button', { name: /21 days/ }).click();
 check((await taperStore()) === 21 && (await hero.locator('.taper .bt').innerText()) !== taperLine, 'Picking a 21-day taper on the card saves it and moves the taper line');
@@ -1618,10 +1618,13 @@ for (const hash of ['#/fuel', '#/pacing/2']) {
   const panel = strip().locator('#strip-panel');
   const pill = (re) => panel.getByRole('button', { name: re });
   check((await expandedOf('taper')) === 'true' && (await activeId()) === 'strip-panel' && (await panel.getAttribute('aria-label')) === 'Edit taper', `${hash}: Edit taper opens the panel and focus moves to it`);
-  check((await panel.locator('.pills button').allInnerTexts()).join('|') === '10 days|14 days (our guide)|21 days' && (await pill(/14 days/).getAttribute('aria-pressed')) === 'true' && (await panel.getByLabel('Or pick the day your taper starts').count()) === 1, `${hash}: the taper controls are the same as the card header's, with our guide (14 days for a 70.3) marked pressed`);
+  check((await panel.locator('.pills button').allInnerTexts()).join('|') === '10 days|14 days (suggested)|21 days' && (await pill(/14 days/).getAttribute('aria-pressed')) === 'true' && (await panel.getByLabel('Or pick the day your taper starts').count()) === 1, `${hash}: the taper controls are the same as the card header's, with our guide (14 days for a 70.3) marked pressed`);
   const line = await strip().locator('.taper .bt').innerText();
   await pill(/21 days/).click();
   check((await store()).race.taperDays === 21 && (await strip().locator('.taper .bt').innerText()) !== line && (await strip().locator('#strip-panel').count()) === 1, `${hash}: picking 21 saves 21 and moves the taper line`);
+  // Criterion 39(f): the guide is a starting point, not a rule for the distance.
+  const taperHelp = await strip().locator('#strip-panel p.help').last().innerText();
+  check(/14 days is a starting point for a 70\.3 race, not a rule\. Change it to suit your training\. You chose 21\. If your coach says otherwise, go with your coach\./.test(taperHelp) && !/our guide/i.test(taperHelp), `${hash}: the taper help calls 14 days a starting point, not a rule, and names the athlete's own choice`);
   const day = strip().locator('#strip-panel').getByLabel('Or pick the day your taper starts');
   for (const [what, iso] of [['43 days before race day', dayBefore(date, 43)], ['race day itself', dayBefore(date, 0)], ['3 days after race day', dayBefore(date, -3)]]) {
     await day.fill(iso);
@@ -1641,7 +1644,9 @@ await stripPage('strip taper olympic', stripSeed({ distance: 'standard' }), '#/f
 await stripBtn('taper').click();
 {
   const pills = strip().locator('#strip-panel .pills button');
-  check((await pills.allInnerTexts()).join('|') === '10 days (our guide)|14 days|21 days' && (await pills.first().getAttribute('aria-pressed')) === 'true', 'For an Olympic race the strip marks 10 days as our guide, and it is pressed');
+  check((await pills.allInnerTexts()).join('|') === '10 days (suggested)|14 days|21 days' && (await pills.first().getAttribute('aria-pressed')) === 'true', 'For an Olympic race the strip marks 10 days as our guide, and it is pressed');
+  const help = await strip().locator('#strip-panel p.help').last().innerText();
+  check(/^We count back from race day\. 10 days is a starting point for an Olympic race, not a rule\. Change it to suit your training\. If your coach says otherwise, go with your coach\.$/.test(help.trim()), 'For an Olympic race the taper help calls 10 days a starting point, not a rule');
 }
 await page.context().close();
 
