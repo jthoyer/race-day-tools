@@ -5,7 +5,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const ROOT = path.join(__dirname, '..', 'public');
-const PAGES = ['index.html', 'guides/bike-pacing.html', 'guides/race-fuel.html'];
+const PAGES = ['index.html', 'guides/bike-pacing.html', 'guides/race-fuel.html', 'how/index.html'];
 const html = Object.fromEntries(PAGES.map((p) => [p, fs.readFileSync(path.join(ROOT, p), 'utf8')]));
 
 // The visible words of a page: no tags, no scripts or styles, no comments.
@@ -347,4 +347,22 @@ test('the footer is an accordion, then the menu, then the feedback row, then the
   assert.doesNotMatch(css, /--fb-blue:|--fb-navy:|#3694d7|#0d1b2a/, 'the light-blue band and its navy are retired');
   assert.match(css, /--stage-h: clamp\(640px, calc\(100vh - 200px\), 800px\)/, 'the stage leaves 200 px for the footer');
   assert.equal((css.match(/@media/g) || []).length, 1, 'still one media query');
+});
+
+test('RD-032: the how-it-works page is static, says why the app exists, walks the four steps and is linked from home', () => {
+  const src = html['how/index.html'];
+  const text = visibleText(src);
+  assert.doesNotMatch(src, /<script/i, 'the page has no script at all');
+  assert.match(src, /<title>How it works · TRI Momentum<\/title>/);
+  assert.match(text, /Why it exists/);
+  for (const n of ['Step 1. Choose a race', 'Step 2. Choose pacing', 'Step 3. Review nutrition', 'Step 4. Get your race card for your top tube']) assert.ok(text.includes(n), n);
+  assert.match(text, /not medical advice/i);
+  assert.match(text, /not yet been checked/i, 'the ranges are called unchecked');
+  assert.doesNotMatch(text, /\bfuel(?:ling)?\b/i, 'says nutrition, not fuel');
+  assert.doesNotMatch(text, /\b\d+\s*(?:g\/h|g\/hr|grams? (?:an|per) hour|watts?|W|mg)\b/, 'no carbohydrate, power or sodium figure');
+  assert.equal((src.match(/class="btn"/g) || []).length, 1, 'one yellow action');
+  assert.doesNotMatch(src.replace(/<!--[\s\S]*?-->/g, ''), /https?:\/\//, 'no outside address');
+  const app = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
+  assert.match(app, /h\('a', \{ class: 'more', href: 'how\/' \}, 'How it works'\)/, 'the front page links to how/');
+  assert.match(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'), /<loc>https:\/\/race\.trimomentum\.com\/how\/<\/loc>/);
 });

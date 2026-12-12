@@ -356,6 +356,7 @@ function sitemap() {
   const urls = [
     `${SITE}/`,
     `${SITE}/races/`,
+    `${SITE}/how/`,
     `${SITE}/guides/bike-pacing.html`,
     `${SITE}/guides/race-fuel.html`,
     `${SITE}/truisms/`,

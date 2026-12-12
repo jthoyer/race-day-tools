@@ -556,7 +556,10 @@
           h('div', null,
             h('h1', { tabindex: '-1' }, 'Race with a plan.'),
             h('p', { class: 'lead' }, 'Pace targets and a timed nutrition plan for your triathlon, on one race card for your bike.'),
-            h('a', { class: 'more', href: '#about', onclick: openAbout }, 'Learn more', h('span', { class: 'sr-only' }, ' about the plan'))),
+            h('a', { class: 'more', href: '#about', onclick: openAbout }, 'Learn more', h('span', { class: 'sr-only' }, ' about the plan')),
+            ' ', h('span', { 'aria-hidden': 'true' }, '·'), ' ',
+            // The how-it-works page (RD-032): a plain link to a static page on this host, in this tab. It sends and counts nothing.
+            h('a', { class: 'more', href: 'how/' }, 'How it works')),
           h('div', { class: 'stepsblock' }, h('p', { class: 'label', id: 'steps-label' }, 'Four steps'),
           h('ol', { class: 'steps', 'aria-labelledby': 'steps-label' }, STEP_NAMES.map(function (t, i) { return stepItem(i + 1, t, { goal: i === 3 }); }))),
           h('div', { class: 'actions' },
