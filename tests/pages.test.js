@@ -5,7 +5,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const ROOT = path.join(__dirname, '..', 'public');
-const PAGES = ['index.html', 'guides/bike-pacing.html', 'guides/race-fuel.html', 'how/index.html'];
+const PAGES = ['index.html', 'guides/bike-pacing.html', 'guides/race-fuel.html', 'guides/gut-carbs.html', 'how/index.html'];
 const html = Object.fromEntries(PAGES.map((p) => [p, fs.readFileSync(path.join(ROOT, p), 'utf8')]));
 
 // The visible words of a page: no tags, no scripts or styles, no comments.
@@ -365,4 +365,26 @@ test('RD-032: the how-it-works page is static, says why the app exists, walks th
   const app = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
   assert.match(app, /h\('a', \{ class: 'more', href: 'how\/' \}, 'How it works'\)/, 'the front page links to how/');
   assert.match(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'), /<loc>https:\/\/race\.trimomentum\.com\/how\/<\/loc>/);
+});
+
+test('RD-012: the gut guide is a guide page with the tool inside, no example figure, a draft note, and links both ways', () => {
+  const src = html['guides/gut-carbs.html'];
+  const text = visibleText(src);
+  assert.match(src, /<title>How many carbs can my gut handle\? · TRI Momentum<\/title>/);
+  assert.match(src, /<div data-embed="fuel" data-distance="70\.3" data-bike="[^"]+" data-run="[^"]+"><\/div>/, 'the tool starts with no gut figure of its own');
+  assert.doesNotMatch(src, /data-gut=/, 'the page never carries an example gut figure');
+  assert.match(text, /Draft guide\./);
+  assert.match(text, /Typical ranges, not medical advice\./);
+  assert.match(text, /this app does not try/i, 'says the figure is entered, never worked out');
+  assert.match(text, /coach or a sports dietitian/);
+  assert.doesNotMatch(text, /\b\d+\s*(?:g\/h|g\/hr|grams? (?:an|per) hour)\b/i, 'no carbohydrate figure in the copy: each lives in fuel.js and is UNCHECKED');
+  assert.doesNotMatch(text, /\bfuel(?:ling)?\b/i, 'says nutrition, not fuel');
+  assert.match(html['guides/race-fuel.html'], /href="gut-carbs\.html"/, 'the gels guide links to it');
+  assert.match(src, /href="race-fuel\.html"/, 'and it links back to the gels guide');
+  assert.match(src, /href="\.\.\/index\.html#\/setup\/1"/, 'and to the planner');
+  const app = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
+  assert.match(app, /href: 'guides\/gut-carbs\.html', title: 'How many carbs can my gut handle\?'/, 'the footer lists it with the other guides');
+  assert.match(app, /h\('a', \{ href: 'guides\/gut-carbs\.html' \}, 'How to find your number'\)/, 'step 3 links to it beside the gut explanation');
+  assert.match(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'), /guides\/gut-carbs\.html/);
+  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'js', 'embed.js'), 'utf8'), /: '60'/, 'the guide tool puts no number in the gut field as a placeholder');
 });

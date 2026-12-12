@@ -359,6 +359,7 @@ function sitemap() {
     `${SITE}/how/`,
     `${SITE}/guides/bike-pacing.html`,
     `${SITE}/guides/race-fuel.html`,
+    `${SITE}/guides/gut-carbs.html`,
     `${SITE}/truisms/`,
     `${SITE}/truisms/research/`,
     ...races.map((race) => `${SITE}/races/${race.slug}/`),

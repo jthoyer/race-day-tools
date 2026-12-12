@@ -168,7 +168,7 @@ test('the sitemap and robots file cover every race and the hub', () => {
   assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
   assert.match(sitemap, /<loc>https:\/\/race\.trimomentum\.com\/races\/<\/loc>/);
   for (const race of races) assert.match(sitemap, new RegExp(`<loc>https://race\\.trimomentum\\.com/races/${race.slug}/</loc>`), race.slug);
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 7 + races.length, 'the main pages (with /how/) plus the ten races');
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 8 + races.length, 'the main pages (with /how/ and three guides) plus the ten races');
   const robots = fs.readFileSync(path.join(PUBLIC, 'robots.txt'), 'utf8');
   assert.match(robots, /^User-agent: \*\nAllow: \//);
   assert.match(robots, /Sitemap: https:\/\/race\.trimomentum\.com\/sitemap\.xml/);

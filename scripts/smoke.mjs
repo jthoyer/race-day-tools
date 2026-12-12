@@ -212,7 +212,7 @@ check(s0tops.every((v, i) => i === 0 || v > s0tops[i - 1]), 'S0 shows heading, s
 // O1, resolved by the owner: the guide links are plain links. They were tagged Draft until 3 Dec 2026, when the owner removed the tag. Since the footer redesign (18 Nov 2026) they sit in the footer's link area, on every app screen.
 const guides = page.locator('section.guides');
 const gl = guides.getByRole('link');
-check((await guides.getByRole('heading', { name: 'Guides', level: 3 }).count()) === 1 && (await gl.count()) === 2 && (await guides.evaluate((e) => !!e.closest('.sitefoot'))), 'S0 has a Guides heading and two guide links, in the footer');
+check((await guides.getByRole('heading', { name: 'Guides', level: 3 }).count()) === 1 && (await gl.count()) === 3 && (await guides.evaluate((e) => !!e.closest('.sitefoot'))), 'S0 has a Guides heading and three guide links, in the footer');
 check((await gl.allInnerTexts()).every((t) => !/Draft/.test(t)) && /How many gels for a 70\.3\?/.test(await gl.nth(0).innerText()) && /How hard should you ride a 70\.3 bike\?/.test(await gl.nth(1).innerText()), 'S0 guide links use the guides\' own titles and carry no Draft tag');
 check(await gl.evaluateAll((els) => els.every((e) => e.getBoundingClientRect().height >= 44)), 'S0 guide links are at least 44 px high');
 check((await guides.locator('.btn, button').count()) === 0, 'S0 guide links are plain links, not buttons or cards');
@@ -260,7 +260,7 @@ check(badRequest('POST', 'http://localhost:8000/api/feedback') === null && badRe
 const fontsLoaded = await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')); });
 check(fontsLoaded.includes('DM Sans') && fontsLoaded.includes('Outfit'), 'DM Sans and Outfit load from the app, with no outside request');
 await noHorizontalScroll('S0');
-for (const [i, href] of ['guides/race-fuel.html', 'guides/bike-pacing.html'].entries()) {
+for (const [i, href] of ['guides/race-fuel.html', 'guides/bike-pacing.html', 'guides/gut-carbs.html'].entries()) {
   await page.goto(base + '/index.html');
   await page.locator('section.guides').getByRole('link').nth(i).click();
   await page.waitForURL('**/' + href);
@@ -274,7 +274,7 @@ const tl = page.locator('section.tlinks');
 check((await tl.getByRole('heading', { name: 'Truisms', level: 3 }).count()) === 1 && (await tl.getByRole('link').count()) === 2 && (await tl.evaluate((e) => !!e.closest('.sitefoot') && e.parentElement === document.querySelector('section.guides').parentElement)), 'S0 has a Truisms heading and two links, in the footer, in the same menu as the guides');
 check((await tl.getByRole('link').allInnerTexts()).every((t) => !/Draft/.test(t)) && /All the truisms/.test(await tl.getByRole('link').nth(0).innerText()) && /The research behind them/.test(await tl.getByRole('link').nth(1).innerText()), 'S0 truism links say what they open and carry no Draft tag');
 check(await tl.getByRole('link').evaluateAll((els) => els.every((e) => e.getBoundingClientRect().height >= 44)), 'S0 truism links are at least 44 px high');
-check((await guides.getByRole('link').count()) === 2 && (await guides.getByRole('heading', { name: 'Truisms' }).count()) === 0, 'the guides section still holds the two guides only');
+check((await guides.getByRole('link').count()) === 3 && (await guides.getByRole('heading', { name: 'Truisms' }).count()) === 0, 'the guides section holds the three guides only');
 // The race day pages (3 Dec 2026; the ten races added 4 Dec 2026): a Race day group in the footer menu, straight before the truisms, with
 // the hub link first and then one plain internal link to each race page. They are the only way to the pages from the app, so they are
 // checked here and the hub is opened once.
@@ -1139,6 +1139,22 @@ await page.getByRole('button', { name: 'Save to a race plan' }).click();
 await page.getByRole('heading', { name: 'Choose a race' }).waitFor();
 const gsv = await store();
 check(gsv.details.gut === 55 && !('start' in gsv.race), 'Typing 55 in the nutrition guide carries 55 into details.gut');
+await page.context().close();
+
+// RD-012: the gut guide. It shows the three sentences from GUT_EXPLAIN (one source), starts with a blank figure and no plan, and carries only a figure typed there.
+await guide('gut guide', '/guides/gut-carbs.html');
+await stripIs('The gut guide', false);
+check(/· TRI Momentum$/.test(await page.title()) && (await page.locator('h1').innerText()) === 'How many carbs can my gut handle?' && (await page.locator('.draftnote').count()) === 1, 'The gut guide has its title, heading and draft note');
+const gutHelp = await page.locator('.tool .help').first().innerText();
+check(/does not work it out/.test(gutHelp) && /never goes above it/.test(gutHelp), 'The gut guide shows the gut explanation: entered, never worked out, never passed');
+check((await page.getByLabel('Carbs your gut handles').inputValue()) === '' && !(await page.getByLabel('Carbs your gut handles').getAttribute('placeholder')) && !/g\/hr/.test(await page.locator('.tool').innerText()), 'The gut guide starts with a blank figure, no numeric placeholder and no plan: no example figure');
+await headerIs('The gut guide', { plan: false });
+await noStatus('The gut guide');
+await page.getByLabel('Carbs your gut handles').fill('55');
+check(/g\/hr/.test(await page.locator('.tool').innerText()), 'Typing a figure in the gut guide gives a plan');
+await page.getByRole('button', { name: 'Save to a race plan' }).click();
+await page.getByRole('heading', { name: 'Choose a race' }).waitFor();
+check((await store()).details.gut === 55, 'Typing 55 in the gut guide carries 55 into details.gut');
 await page.context().close();
 
 
@@ -2290,7 +2306,7 @@ for (const [what, hash, save] of [['S0', '#/', null], ['S5', '#/', fbSave()], ['
 }
 
 // 37c. The guide pages have no footer, load no feedback code and call no function (AC20). Isolation: fresh context per page.
-for (const href of ['guides/race-fuel.html', 'guides/bike-pacing.html']) {
+for (const href of ['guides/race-fuel.html', 'guides/bike-pacing.html', 'guides/gut-carbs.html']) {
   await fresh(`guide ${href}`);
   const loaded = [];
   page.on('request', (r) => loaded.push(new URL(r.url()).pathname));
