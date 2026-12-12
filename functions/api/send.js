@@ -231,9 +231,10 @@ async function digest(text) {
 
 // Input { to, pdfBase64 } and the env; output { ok, retry }. ok: the service took it. retry: worth trying again later.
 // Swapping provider changes this function and nothing else.
-// UNVERIFIED against Resend docs (the session could not reach resend.com): the endpoint, the Bearer header, and the
-// body shape { from, to, subject, text, attachments: [{ filename, content (base64) }] }, with `to` as a string.
-// Check each against https://resend.com/docs/api-reference/emails/send-email before this goes live.
+// Checked against Resend's send-email docs on 12 December 2026 (RD host move 8): POST https://api.resend.com/emails,
+// an `Authorization: Bearer` header, and a JSON body { from, to (a string or an array), subject, text,
+// attachments: [{ filename, content (a base64 string) }] }. Test A14 pins that shape.
+// https://resend.com/docs/api-reference/emails/send-email
 async function sendMail({ to, pdfBase64 }, env, deps) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), deps.timeoutMs || PROVIDER_TIMEOUT_MS);

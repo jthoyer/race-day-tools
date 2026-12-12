@@ -35,7 +35,7 @@ So the Worker is not part of the plan. Disconnect its Git link or delete it, by 
 | 5 | You | Add `RESEND_API_KEY` and `MAIL_FROM` as **secrets**, preview first. | Done. Checked: production holds both names, preview holds none. Values not read. |
 | 6 | You | Add a Cloudflare rate-limiting rule on POST `/api/send`. | Done. Checked: "Limit email sends" blocks an IP for 10 seconds after more than 5 POSTs in 10 seconds. |
 | 7 | You | Set a Resend usage alert or cap. | Not recorded. |
-| 8 | Agent | Check the Resend request shape in `functions/api/send.js` against Resend's docs. | Not checked against the docs. A real send works. |
+| 8 | Agent | Check the Resend request shape in `functions/api/send.js` against Resend's docs. | Done 12 Dec 2026. Read from Resend's send-email docs: the endpoint, the Bearer header and the body fields match, and test A14 pins them. No test message was sent. |
 | 9 | Agent | This branch: the docs, ready for the cut-over. | Done. |
 | 10 | You, then agent | Check the preview (below). | Partly. A real send found the `redirect` bug, fixed the same day. The live pages carry the full header set, and `/api/send` answers a GET with 405 and `Allow: POST` (checked). The other boxes are not recorded. |
 | 11 | You | Move DNS. Keep GitHub Pages live until the new address is checked. Then retire `pages.yml`. | Open. The Cloudflare address works. The GitHub Pages copy still publishes, and `pages.yml` is still here. |
