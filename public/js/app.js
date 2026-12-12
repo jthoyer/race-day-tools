@@ -419,7 +419,8 @@
   // says on the page that its ranges are not yet checked.
   var GUIDES = [
     { href: 'guides/race-fuel.html', title: 'How many gels for a 70.3?' },
-    { href: 'guides/bike-pacing.html', title: 'How hard should you ride a 70.3 bike?' }
+    { href: 'guides/bike-pacing.html', title: 'How hard should you ride a 70.3 bike?' },
+    { href: 'guides/gut-carbs.html', title: 'How many carbs can my gut handle?' }
   ];
   function guideLinks() {
     return h('section', { class: 'guides', 'aria-label': 'Guides' },
@@ -1520,6 +1521,7 @@
           invalid: function () { return fuelFieldBad('gut') ? fuelMessage('gut') : ''; }
         }),
         h('div', { class: 'help' }, RD.fuel.GUT_EXPLAIN.map(function (t) { return h('p', null, t); })),
+        h('p', { class: 'small' }, h('a', { href: 'guides/gut-carbs.html' }, 'How to find your number')),
         h('p', { class: 'legname' }, 'Sweat rate'),
         RD.ui.choice([{ value: true, label: typicalText }, { value: false, label: 'I know mine' }], !!d.sweatTypical,
           function (v) { set('details.sweatTypical', v); refresh(); }, 'pill', 'Sweat rate'),

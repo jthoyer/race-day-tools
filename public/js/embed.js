@@ -113,7 +113,7 @@
       var p = plan();
       function inp(name, label, unit, key, mode) {
         return RD.ui.field({
-          name: 'embed-' + name, label: label, unit: unit, inputmode: mode || 'numeric', value: st[key], placeholder: name === 'bike' ? '2:45' : name === 'run' ? '1:55' : '60',
+          name: 'embed-' + name, label: label, unit: unit, inputmode: mode || 'numeric', value: st[key], placeholder: name === 'bike' ? '2:45' : name === 'run' ? '1:55' : '', // no number in the gut field: the figure is the athlete's own (RD-012)
           oninput: function (e) { st[key] = e.target.value; if (key === 'gut') st.gutEdited = true; update(e.target.id); }
         });
       }
