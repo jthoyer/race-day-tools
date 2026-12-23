@@ -37,7 +37,7 @@ module.exports = {
       id: 'asks-h',
       h2: 'What this course asks of your plan',
       bullets: [
-        'The cut-offs are the headline: 8 hours total, 5 hours on the bike, and 1 h 10 min in the water, all from your own start. That is half an hour less than the other 70.3s in this set. If you are racing for a finish rather than a time, the bike cut-off is the one to write on the card.',
+        'The cut-offs are the headline: 8 hours total, 5 hours on the bike, and 1 h 10 min in the water, all from your own start. The bike and finish limits are half an hour shorter than at Cairns, Melbourne, Port Macquarie and Western Sydney, and the same as at Sunshine Coast. If you are racing for a finish rather than a time, the bike cut-off is the one to write on the card.',
         'The bike starts with a climb. The organiser puts the first climb on Eastern Beach Road within the opening kilometres, then the Eastern Park circuit, before the flat run to Curlewis. It is a course that rewards a controlled start, not a fast one.',
         'The run is two and a half laps, which is unusual and useful: you see the finish area before you are allowed to use it. The waterfront is flat, but the Geelong Star and the pier give you landmarks for each lap.',
         'March in Geelong can be 8 °C at the low and 23 °C at the high. The water has been 19–21 °C in the last three editions, so a wetsuit is likely, but the morning wait is the part to plan for.',
