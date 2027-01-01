@@ -47,6 +47,9 @@
   var BIKE_MIN = [20, 900];
   var RUN_MIN = [15, 540];
   var LOW_GUT = 30; // Below this we suggest gut training before race day.
+  // UNCHECKED. Above this we ask whether the figure has been practised (RD-034, owner decision, 1 Jan 2027). It only warns:
+  // the plan, its caps and the gut figure itself do not change.
+  var HIGH_GUT = 60;
   // What the gut figure is, in the words shown beside its field on step 3 and in the guide tool (RD-012). One source, so the two
   // never differ. No figure in it: the figure is entered by the athlete, and the plan never goes above it.
   var GUT_EXPLAIN = [
@@ -187,6 +190,9 @@
 
     if (gut < LOW_GUT) {
       warnings.push('Your gut figure is under ' + LOW_GUT + ' g an hour. The plan stays at or below it. Training your gut on long rides can raise it safely over a few weeks.');
+    }
+    if (gut > HIGH_GUT) {
+      warnings.push('Your gut figure is over ' + HIGH_GUT + ' g an hour. Use a figure this high only if you have taken it in long training without stomach trouble.');
     }
     if (sweatTypical) warnings.push('Sweat rate is a typical value for ' + heat + ' weather. It is shown for context only. It is not an intake target.');
 
