@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="invented test data" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk><name>Invented flat</name><trkseg>
+    <trkpt lat="-35.00000" lon="160.00000"><ele>10.0</ele></trkpt>
+    <trkpt lat="-35.00000" lon="160.00110"><ele>10.0</ele></trkpt>
+    <trkpt lat="-35.00000" lon="160.00220"><ele>10.0</ele></trkpt>
+    <trkpt lat="-35.00000" 
