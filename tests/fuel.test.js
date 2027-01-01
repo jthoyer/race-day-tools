@@ -616,3 +616,13 @@ test('there is no typical sweat rate, and an older typical figure is never shown
   assert.equal(F.ownSweat({ sweat: 0.9, sweatTypical: false }), 0.9);
   assert.equal(F.ownSweat({ sweat: null }), null);
 });
+
+// Owner, 1 Jan 2027: own gel times may not take a Sprint bike past its ceiling.
+test('own gel times are held to the Sprint bike ceiling, and other distances are as before', () => {
+  const at = (distance, every) => F.planFuel({ distance, bikeMin: 45, runMin: 28, heat: 'warm', gut: 75, sweat: null, gel: F.DEFAULT_PRODUCTS[0], drink: null, timing: { bike: { first: 10, every }, run: { first: null, every: null } } });
+  const over = at('sprint', 30); // one 25 g gel in 45 minutes is 33 g an hour
+  assert.match(over.timingNote.bike, /A Sprint plan holds the bike to 30 g/);
+  assert.equal(over.bike.gels, 0, 'the suggested times stay');
+  assert.equal(at('standard', 30).timingNote.bike, '');
+  assert.equal(at('standard', 30).bike.gels, 1);
+});
