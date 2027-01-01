@@ -4,7 +4,7 @@ Pace targets and a timed nutrition plan for Sprint, Olympic, 70.3 and Ironman tr
 
 This is the first build of the race-day tool suite: the **Race Pacing Planner** and the **Race Fuel Planner** (shown to people as nutrition), in a four-step flow: choose a race, choose pacing, review nutrition, get the race card. Countdown and Debrief come later. The plan and the acceptance criteria are in [docs/spec.md](docs/spec.md).
 
-> **Not ready to publish.** Every pacing and fuelling range is a typical value that has not yet been checked against current sources. See *Numbers to verify* below.
+> **Not ready to publish.** Most pacing and fuelling ranges are typical values that have not yet been checked against current sources. See *Numbers to verify* below.
 
 ## Run it
 
@@ -163,7 +163,7 @@ The maths files work in the browser and in Node, so the tests run with no browse
 
 ## Numbers to verify before launch
 
-All of these sit at the top of `pace.js` and `fuel.js`, each marked `UNCHECKED`. Change them there, never in the screens. The Olympic distance is stored as `standard` in the code and in saved plans, so older saves still load; only the label changed. Sprint (`sprint`) and Ironman (`ironman`) were added on 18 November 2026. Their rows are first guesses with no source, not checked values: the Sprint carb ceilings copy Olympic and the Ironman ceilings copy 70.3.
+All of these sit at the top of `pace.js` and `fuel.js`, each marked `UNCHECKED` unless the table or the file says checked. On 1 January 2027 the owner checked the 70.3 and Ironman bike carb ceiling (90 g/h), the Olympic bike ceiling (60 g/h) and the carb mix gate, against cycling sources (RD-005). Change them there, never in the screens. The Olympic distance is stored as `standard` in the code and in saved plans, so older saves still load; only the label changed. Sprint (`sprint`) and Ironman (`ironman`) were added on 18 November 2026. Their rows are first guesses with no source, not checked values: the Sprint carb ceilings copy Olympic and the Ironman ceilings copy 70.3.
 
 | Number | Where | Current value |
 | --- | --- | --- |
@@ -176,8 +176,8 @@ All of these sit at the top of `pace.js` and `fuel.js`, each marked `UNCHECKED`.
 | Changeovers, our guide | `T1`, `T2` | 70.3: T1 4–5, T2 2–4 min; Olympic: T1 2–3, T2 1–2 min (they add up to the old combined 6–9 and 3–5); Sprint: T1 1–2, T2 1–2; Ironman: T1 5–8, T2 3–6 |
 | Taper length | `TAPER` | guide 14 days for a 70.3, 10 for an Olympic or a Sprint, 21 for an Ironman, shown as a starting point, not a rule (criterion 39(f)); offered 10, 14, 21; a picked day 1–42 days out |
 | Gel before the swim | `PRE_SWIM_GEL_MIN` | 15 minutes, optional; shown on the race card PDF beside the swim |
-| Carb mix gate (built 4 Dec 2026) | `MIX_FREE_CARBS`, `MIX_LONG_BIKE_MIN` | bike 60 g/h unless the leg is over 150 min and every product is a confirmed glucose and fructose mix |
-| Carb ceilings | `CARB_CEILING` | 70.3: bike 90, run 60 g/h; Olympic: 60, 30; Sprint: 60, 30 (copied from Olympic); Ironman: 90, 60 (copied from 70.3) |
+| Carb mix gate (built 4 Dec 2026) | `MIX_FREE_CARBS`, `MIX_LONG_BIKE_MIN` | bike 60 g/h unless the leg is over 150 min and every product is a confirmed glucose and fructose mix. **Checked** 1 Jan 2027 |
+| Carb ceilings | `CARB_CEILING` | **Checked** 1 Jan 2027: 70.3 and Ironman bike 90, Olympic bike 60. Not checked: Sprint bike and all run figures. 70.3: bike 90, run 60 g/h; Olympic: 60, 30; Sprint: 60, 30 (copied from Olympic); Ironman: 90, 60 (copied from 70.3) |
 | Bike and run times we accept | `BIKE_MIN`, `RUN_MIN` | bike 0:20–15:00, run 0:15–9:00 (wide enough for a fast Sprint and for every time pacing can hand over, which for a very slow Ironman is about 14 h and 8 h 15) |
 | Typical sweat rate | `TYPICAL_SWEAT` | 0.6 / 0.8 / 1.1 L/h by heat |
 | Bike drink servings an hour (input limit, built 4 Dec 2026) | `DRINK_SERVINGS` | 0 to 4 in halves, starting at 1 |
@@ -195,9 +195,9 @@ The front page truisms (18 Nov 2026) carry figures too: the owner's content, in 
 
 Reworded 5 Dec 2026 (criterion 39(e) in [docs/spec.md](docs/spec.md)): the six figures above are gone from the truisms, on the front page and on their card pages. The research notes are unchanged.
 
-**Email must not go live while these ranges are marked UNCHECKED (RD-005):** the PDF carries them off the device and has no DRAFT mark (the owner decided no DRAFT mark, 13 Nov 2026).
+**Email must not go live while any of these ranges is marked UNCHECKED (RD-005):** the PDF carries them off the device and has no DRAFT mark (the owner decided no DRAFT mark, 13 Nov 2026).
 
-Good places to check them: the ACSM position stands on nutrition and on fluid replacement, and the consensus statements on exercise-associated hyponatraemia. [docs/source-register.md](docs/source-register.md) lists every range with the source read so far (the 2026 UCI cycling statement and a 2023 taper meta-analysis), what each covers, and why every row is still UNCHECKED.
+Good places to check them: the ACSM position stands on nutrition and on fluid replacement, and the consensus statements on exercise-associated hyponatraemia. [docs/source-register.md](docs/source-register.md) lists every range with the source read so far (the 2026 UCI cycling statement and a 2023 taper meta-analysis), what each covers, and which rows are checked.
 
 ## Open decisions
 

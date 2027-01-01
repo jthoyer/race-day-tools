@@ -7,16 +7,20 @@
  *  - The plan works out no fluid amount, sip, bottle count or sodium target (RD-005, decided 4 Dec 2026).
  *    The athlete picks how many drink servings an hour; those servings count towards carbs and nothing else does.
  *
- * Every range below is TYPICAL and UNCHECKED. Verify each against current sources before launch.
+ * Every range below is TYPICAL and UNCHECKED unless its comment says CHECKED. Verify the rest before launch.
  * Change a number here, never in the UI.
  */
 (function (root) {
   'use strict';
 
-  // UNCHECKED. Upper carb targets (g an hour) before the gut cap. Common guidance: 30-60 g/h for
+  // UNCHECKED, except where this says CHECKED. Upper carb targets (g an hour) before the gut cap. Common guidance: 30-60 g/h for
   // events of 1-2.5 hours, up to 90 g/h beyond 2.5 hours with mixed sugars.
   // The sprint row copies the Olympic ceilings and the Ironman row copies the 70.3 ceilings (18 Nov 2026). They are
   // placeholders for the owner to check, not figures from a source. The gut figure still caps every leg.
+  // CHECKED by the owner, 1 Jan 2027 (RD-005), for the bike only, against cycling sources:
+  //   70.3 and Ironman bike 90: UCI position statement on nutrition for cycling (2026); Burke et al. (2011).
+  //   Olympic (standard) bike 60: UCI (2026), 30-60 g/h for 1-2.5 h.
+  // Still UNCHECKED: the Sprint bike figure and every run figure.
   var CARB_CEILING = {
     sprint: { bike: 60, run: 30 },
     standard: { bike: 60, run: 30 },
@@ -24,7 +28,7 @@
     ironman: { bike: 90, run: 60 }
   };
   var DISTANCE_MESSAGE = 'Pick Sprint, Olympic, 70.3 or Ironman.';
-  // UNCHECKED. The carbohydrate mix gate (RD-005, decided 4 Dec 2026). From the 2026 UCI cycling position statement (Burke et al.,
+  // CHECKED by the owner, 1 Jan 2027, against UCI (2026) and Jeukendrup (2014). The carbohydrate mix gate (RD-005, decided 4 Dec 2026). From the 2026 UCI cycling position statement (Burke et al.,
   // read 4 Dec 2026): 30-60 g/h for 1-2.5 h, 90 g/h beyond 2.5 h, and above 60 g/h only with products that mix glucose and
   // fructose. A bike leg may plan above MIX_FREE_CARBS only when it is longer than MIX_LONG_BIKE_MIN minutes AND every
   // carbohydrate product in the plan is confirmed as a mix. Anything else, including a product with no type, stays at or below it.
