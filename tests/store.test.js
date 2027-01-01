@@ -25,7 +25,7 @@ test('a good save comes back whole, including the fuel-only plan', () => {
   const store = withStorage({ details: { gut: 60 }, solo: { distance: 'standard', bikeMin: 70 }, products: [{ id: 'g' }, 'junk'] });
   const S = store.load();
   assert.equal(S.details.gut, 60);
-  assert.equal(S.details.sweatTypical, true);
+  assert.equal(S.details.sweat, null);
   assert.deepEqual(S.solo, { distance: 'standard', bikeMin: 70 });
   assert.deepEqual(S.products, [{ id: 'g' }]);
 });
@@ -45,4 +45,9 @@ test('an older save with "(typical)" in a product name loads without the tag', (
   const store = withStorage({ products: [{ id: 'gel', name: 'Gel (typical)' }, { id: 'x', name: 'Typical Bars' }, { id: 'y' }] });
   const S = store.load();
   assert.deepEqual(S.products.map((p) => p.name), ['Gel', 'Typical Bars', undefined]);
+});
+
+test('an older save that used a typical sweat rate is not given an own rate; an own rate is kept', () => {
+  assert.equal(withStorage({ details: { sweat: 1.4, sweatTypical: true } }).load().details.sweat, null);
+  assert.equal(withStorage({ details: { sweat: 1.4, sweatTypical: false } }).load().details.sweat, 1.4);
 });

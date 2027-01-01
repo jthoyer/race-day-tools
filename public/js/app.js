@@ -500,7 +500,7 @@
   var COUNT_SENTENCE = ['Four steps to go.', 'One step done, three to go.', 'Two steps done, two to go.', 'Three steps done, one to go.', 'All four steps done.'];
   var STEP_NAMES = ['Choose a race', 'Choose pacing', 'Review nutrition', 'Get your race card for your top tube'];
   var OUT_OF_DATE = 'Out of date: Edit to update it';
-  var SWEAT_NEEDED = 'Add your sweat rate on step 3, or use a typical value.';
+  var SWEAT_NEEDED = 'Check your sweat rate on step 3, or leave it blank.';
 
   // Back to the top: scroll to the top and focus the screen's h1 ("Race with a plan." on the front page). Used by the legal row and
   // by the link under the About text.
@@ -1153,7 +1153,7 @@
         h('div', { class: 'sechead' }, h('p', { class: 'label' }, 'Nutrition'), h('a', { href: '#/fuel' }, 'Step 3')),
         // Both can show at once: the sweat line never hides the out-of-date notice.
         fuelStale(r) ? h('p', { class: 'notice warn', role: 'status' }, fuelBeforeServings(r) ? 'This plan was made before you could pick drink servings. Open Nutrition to update it.' : 'Your splits, details or products changed since this plan. Open Nutrition to update it.') : null,
-        ownSweatBad() ? h('p', { class: 'notice warn', role: 'status' }, 'Add your sweat rate on ', h('a', { href: '#/fuel' }, 'step 3'), ', or use a typical value.') : null,
+        ownSweatBad() ? h('p', { class: 'notice warn', role: 'status' }, 'Check your sweat rate on ', h('a', { href: '#/fuel' }, 'step 3'), ', or leave it blank.') : null,
         legCard('Bike', f, 'bike'),
         legCard('Run', f, 'run'),
         clockNote(f),
@@ -1388,7 +1388,7 @@
       distance: ctx.distance,
       bikeMin: fromPlan ? r.splits.bike : hand.bikeMin != null ? hand.bikeMin : null,
       runMin: fromPlan ? r.splits.run : hand.runMin != null ? hand.runMin : null,
-      heat: ctx.heat, gut: d.gut, sweat: d.sweatTypical || d.sweat == null ? null : d.sweat, gel: gel, drink: drink
+      heat: ctx.heat, gut: d.gut, sweat: d.sweat == null ? null : d.sweat, gel: gel, drink: drink
     };
     // The athlete's own gel times (RD-031). Added only when some are set, so a plan saved before this existed
     // is not called out of date for that alone. A time typed but unreadable goes in as blank, never as zero.
@@ -1408,13 +1408,11 @@
     return { fromPlan: fromPlan, gels: gels, drinks: drinks, input: input };
   }
   function inputKey(input) { return JSON.stringify(input); }
-  // An own sweat rate (typical not chosen) that is blank, unreadable or out of range. fuelInput() reads a blank own rate
-  // as "typical", so on its own it would swap the typical rate in without a word. The plan refuses it instead (fuelStep).
+  // A sweat rate that was typed but is unreadable or out of range. A blank is fine: it means not tested, never zero.
+  // An unreadable entry is stored as null, so it is caught by unreadable().
   function ownSweatBad() {
-    var d = S.details;
-    if (d.sweatTypical) return false;
-    // An unreadable entry is stored as null, so !isNum covers it too.
-    return !isNum(d.sweat) || fuelFieldBad('sweat');
+    if (unreadable('details.sweat')) return true;
+    return S.details.sweat != null && fuelFieldBad('sweat');
   }
   // The input is checked by fuel.js, so the limits stay there. fuelMessage() is fuel.js's own message for a field.
   function fuelFieldBad(field) { return RD.fuel.validate(fuelInput().input).some(function (e) { return e.field === field; }); }
@@ -1465,8 +1463,8 @@
     var drink = input.drink;
     var d = S.details;
     var plan = RD.fuel.planFuel(input);
-    // An own sweat rate that is blank or unreadable is read by fuelInput() as "typical". Here it is refused instead,
-    // so it is never quietly swapped for the typical rate. No plan is made, and none can be saved, until it is fixed.
+    // An unreadable sweat rate is stored as null, which reads as blank. Refuse it instead: no plan is made, and none
+    // can be saved, until it is fixed.
     if (ownSweatBad() && (plan.ok || !plan.errors.some(function (e) { return e.field === 'sweat'; }))) {
       plan = { ok: false, errors: (plan.ok ? [] : plan.errors).concat([{ field: 'sweat', message: fuelMessage('sweat') }]) };
     }
@@ -1506,8 +1504,6 @@
     var gutBad = fuelFieldBad('gut');
     var sweatBad = ownSweatBad();
     if (gutBad || sweatBad) aboutShown = true;
-    var heatKey = RD.fuel.TYPICAL_SWEAT[ctx.heat] ? ctx.heat : 'warm';
-    var typicalText = 'Typical for ' + heatKey + ': ' + RD.fuel.TYPICAL_SWEAT[heatKey] + ' L/hr';
     var heatChoice = RD.ui.choice(HEAT.map(function (x) { return { value: x.value, label: x.label + ', ' + x.hint }; }), ctx.heat,
       function (v) { set(base + '.heat', v); refresh(); }, 'pill', 'Forecast heat');
     var gutSweat;
@@ -1522,13 +1518,11 @@
         }),
         h('div', { class: 'help' }, RD.fuel.GUT_EXPLAIN.map(function (t) { return h('p', null, t); })),
         h('p', { class: 'small' }, h('a', { href: 'guides/gut-carbs.html' }, 'How to find your number')),
-        h('p', { class: 'legname' }, 'Sweat rate'),
-        RD.ui.choice([{ value: true, label: typicalText }, { value: false, label: 'I know mine' }], !!d.sweatTypical,
-          function (v) { set('details.sweatTypical', v); refresh(); }, 'pill', 'Sweat rate'),
-        !d.sweatTypical ? bound('details.sweat', 'num', {
-          label: 'Sweat rate', unit: 'L an hour', live: refreshLater,
+        bound('details.sweat', 'num', {
+          label: 'Sweat rate, if you have tested it', unit: 'L an hour', live: refreshLater,
           invalid: function () { return ownSweatBad() ? fuelMessage('sweat') : ''; }
-        }) : null);
+        }),
+        h('p', { class: 'help' }, 'Optional. Leave it blank if you have not tested yours.'));
     } else {
       gutSweat = h('section', { class: 'card' },
         h('div', { class: 'sechead' },
@@ -1541,7 +1535,7 @@
             }
           }, 'Change')),
         h('div', { class: 'kv' }, h('span', null, 'Your gut handles'), h('span', null, h('b', null, d.gut + ' g/hr'))),
-        h('div', { class: 'kv' }, h('span', null, 'Sweat rate'), h('span', null, d.sweatTypical ? typicalText : d.sweat + ' L/hr')),
+        h('div', { class: 'kv' }, h('span', null, 'Sweat rate'), h('span', null, d.sweat == null ? 'Not tested' : d.sweat + ' L/hr')),
         h('p', { class: 'legname' }, 'Forecast heat'),
         heatChoice);
     }
@@ -1707,8 +1701,8 @@
   function capNote(p) {
     return h('div', { class: 'info warn' },
       h('div', null,
-        h('p', null, 'Capped at what your gut has trained: ' + p.gut + ' g an hour. Your ' + (p.sweatTypical ? 'typical ' : '') + 'sweat rate is ' + p.sweat + ' L an hour. It is context, not an intake target.'),
-        p.warnings.length ? h('ul', null, p.warnings.map(function (w) { return h('li', null, w); })) : null,
+        h('p', null, 'Capped at what your gut has trained: ' + p.gut + ' g an hour.' + (RD.fuel.ownSweat(p) == null ? '' : ' Your sweat rate is ' + RD.fuel.ownSweat(p) + ' L an hour. It is context, not an intake target.')),
+        RD.fuel.planWarnings(p).length ? h('ul', null, RD.fuel.planWarnings(p).map(function (w) { return h('li', null, w); })) : null,
         h('p', null, h('b', null, 'Typical ranges, not medical advice.'), ' Practise this plan in training first. Drink to thirst, and no more than thirst asks for.'),
         h('p', { class: 'advice' }, RD.fuel.ADVICE_NOTE)));
   }

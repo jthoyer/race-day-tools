@@ -4,7 +4,9 @@ Written 4 December 2026. This page says, for each range marked `UNCHECKED` at th
 
 Only the owner marks a range checked, against a named source (AGENTS.md). A source that "supports the idea" does not support an exact number.
 
-**Checked by the owner on 1 January 2027 (RD-005):** the 70.3 and Ironman bike ceiling of 90 g/h, the Olympic bike ceiling of 60 g/h, and the mix gate (60 g/h and 150 minutes). The sources are about cycling, not a triathlon bike leg. Everything else stays UNCHECKED.
+**Checked by the owner on 1 January 2027 (RD-005):** the 70.3 and Ironman bike ceiling of 90 g/h, the Olympic bike ceiling of 60 g/h, and the mix gate (60 g/h and 150 minutes). The sources are about cycling, not a triathlon bike leg. Later the same day: the 70.3 and Ironman run ceiling of 60 g/h, against Jeukendrup et al. (2005) and Burke et al. (2019), both read as abstracts. Everything else stays UNCHECKED.
+
+**Also decided that day:** lower the Sprint bike ceiling to 30 g/h; remove the typical sweat rates; keep the Sprint and Olympic run 30, the low gut warning and the pre-swim gel, unticked; menus and input limits are not advice, so they are outside "every range".
 
 ## Sources read in this pass
 
@@ -55,7 +57,22 @@ The two triathlon pacing papers in the list below were both read on 1 January 20
 
 The Third EAH Consensus (2015), [10.1097/JSM.0000000000000221](https://doi.org/10.1097/JSM.0000000000000221), has no abstract on PubMed and was not read.
 
-Still open: the run rows have no run-specific source, and every pacing factor in `pace.js` has no source.
+Still open at that point: the run rows had no run-specific source (see "Running and triathlon sources" below), and every pacing factor in `pace.js` has no source.
+
+## Running and triathlon sources, 1 January 2027 (RD-005)
+
+According to PubMed and PubMed Central. No number changed and no row was marked.
+
+| Source | Read how | What it says | Rows it touches |
+| --- | --- | --- | --- |
+| Jeukendrup, Jentjens and Moseley (2005), *Nutritional considerations in triathlon*, [10.2165/00007256-200535020-00005](https://doi.org/10.2165/00007256-200535020-00005) | Abstract only. | Triathletes should aim for 60 to 70 g/h. It covers Olympic to Ironman and does not split bike from run. | Run `CARB_CEILING` 60 (partial) |
+| Burke, Jeukendrup, Jones and Mooses (2019), distance runners and race walkers, [10.1123/ijsnem.2019-0004](https://doi.org/10.1123/ijsnem.2019-0004) | Abstract only. Elite athletes. | From small amounts or a mouth rinse in shorter events to 75 to 90 g/h in the longest races. | Run `CARB_CEILING` (partial); Sprint (small amounts) |
+| Cao et al. (2025), narrative review of long-distance endurance events, Nutrients 17(5):918, [PMC11901785](https://pmc.ncbi.nlm.nih.gov/articles/PMC11901785/) | Part of the full text. A review, not a position statement, and not about running alone. | 60 to 150 min: mouth rinse or 30 to 60 g/h. Over 150 min: 60 to 90 g/h. | Run `CARB_CEILING` (partial) |
+| Tiller et al. (2019), ISSN ultra-marathon position stand, [10.1186/s12970-019-0312-9](https://doi.org/10.1186/s12970-019-0312-9) | Abstract only. | Ultra-marathon runners: 30 to 50 g/h. Longer than any run in the app. | Run `CARB_CEILING`: a lower figure than 60, for context |
+| Barnes et al. (2019), sweat norms, [10.1080/02640414.2019.1633159](https://doi.org/10.1080/02640414.2019.1633159) | Abstract only. | Endurance athletes: 1.28 L/h on average (SD 0.57). Not split by heat. | `TYPICAL_SWEAT`: does not support it; the app's 0.6 and 0.8 sit well below this average |
+| Baker et al. (2016), sweat norms, [10.1080/02640414.2015.1055291](https://doi.org/10.1080/02640414.2015.1055291) | Abstract only. | All athletes, 15 to 50 C: 1.21 L/h on average (SD 0.68). | `TYPICAL_SWEAT`: the same |
+
+No peer-reviewed source was found for the 15-minute pre-swim gel. A web search found only sports-nutrition brands, which give 5 to 15 minutes.
 
 ## The register
 
@@ -67,13 +84,14 @@ Status is one of: **UNCHECKED, source read, partial** (a source covers part of t
 | --- | --- | --- | --- | --- | --- |
 | Bike carb ceiling, 70.3 and Ironman | `CARB_CEILING` | 90 g/h | UCI 2026 | 90 g/h over 2.5 h, for cycling, with multiple transportable carbohydrates. It does not cover a bike leg of 2.5 h or less, and a fast 70.3 bike can be under 2.5 h. Without a product-mix check the code allows 90 g/h as a ceiling for any product mix (the gut cap still applies). | CHECKED by the owner, 1 Jan 2027, against UCI 2026 and Burke 2011. The mix gate (criterion 39(a)) holds the bike leg to 60 g/h unless the mix is confirmed. |
 | Bike carb ceiling, Olympic | `CARB_CEILING` | 60 g/h | UCI 2026 | 60 g/h is the top of the 1 to 2.5 h band, for cycling. | CHECKED by the owner, 1 Jan 2027, against UCI 2026 |
-| Bike carb ceiling, Sprint | `CARB_CEILING` | 60 g/h | none for under 1 h | The Sprint row copies Olympic. Burke 2011 says about 1 h needs only small amounts. | UNCHECKED, source read, partial |
+| Bike carb ceiling, Sprint | `CARB_CEILING` | 30 g/h | Burke 2011 | About 1 h needs only small amounts. No source gives 30 itself. Lowered from 60 by the owner, 1 Jan 2027. | UNCHECKED, source read, partial |
 | Mix gate: carbs without a confirmed mix | `MIX_FREE_CARBS` | 60 g/h | UCI 2026 | The top of the 30 to 60 g/h band, and the point above which UCI 2026 says to use glucose and fructose products. | CHECKED by the owner, 1 Jan 2027, against UCI 2026 and Jeukendrup 2014 |
 | Mix gate: long bike leg | `MIX_LONG_BIKE_MIN` | 150 min (2.5 h) | UCI 2026 | The band edge between 1 to 2.5 h and over 2.5 h. UCI 2026 sets it for cycling events, not for a leg of a triathlon, which the statement does not discuss in the passages I read. | CHECKED by the owner, 1 Jan 2027, against UCI 2026 and Jeukendrup 2014 |
-| Run carb ceiling | `CARB_CEILING` | 30 g/h (Olympic, Sprint), 60 g/h (70.3, Ironman) | none | UCI 2026 is a cycling statement and gives no run figure. | UNCHECKED, no source read |
+| Run carb ceiling, 70.3 and Ironman | `CARB_CEILING` | 60 g/h | Jeukendrup 2005, Burke 2019 | Triathlon 60 to 70 g/h, not split by leg; distance running up to 75 to 90 g/h, elite athletes. Abstracts only. | CHECKED by the owner, 1 Jan 2027 |
+| Run carb ceiling, Sprint and Olympic | `CARB_CEILING` | 30 g/h | none sets it | A cautious limit. Kept by the owner, unticked. | UNCHECKED, no source read |
 | Gut figure, low warning | `LOW_GUT` | 30 g/h | none | The athlete's own figure, never worked out by the app. 30 is a warning level with no source. Not marked UNCHECKED in the file. | UNCHECKED, no source read (mark in the file) |
 | Gut figure, high warning | `HIGH_GUT` | 60 g/h | none | The owner's choice of where to ask the athlete if the figure is practised. It changes no plan. | UNCHECKED, no source read |
-| Typical sweat rate | `TYPICAL_SWEAT` | 0.6 / 0.8 / 1.1 L/h by heat | none | UCI 2026 says sweat rates vary and can be assessed. It gives no typical figures. | UNCHECKED, no source read |
+| Typical sweat rate | `TYPICAL_SWEAT` | 0.6 / 0.8 / 1.1 L/h by heat | Barnes 2019, Baker 2016 | Neither gives figures by heat, and their averages are higher. | UNCHECKED, retired (removed from the code 1 Jan 2027, kept here as a record) |
 | Fluid share and limits | `REPLACE`, `FLUID_FLOOR`, `FLUID_CEILING` | bike 75% of sweat, 0.4 to 1.0 L/h; run 50%, 0.3 to 0.6 | UCI 2026 (silent on a share) | UCI 2026 allows ad libitum drinking or a plan and gives no replacement share. No source read supports 75% or 50%. | UNCHECKED, retired (removed from the code 4 Dec 2026, kept here as a record) |
 | Sodium | `SODIUM_PER_L`, `SODIUM_RANGE` | 600 to 800 mg/L, 300 to 1,000 mg/h | UCI 2026 (no target found) | No hourly racing target found in UCI 2026. The EAH sources are not opened. | UNCHECKED, retired (removed from the code 4 Dec 2026, kept here as a record) |
 | Bottles | `BOTTLE_L`, `BOTTLES_ON_BIKE` | 0.75 L, 2 | none | Not marked UNCHECKED in the file. Used for the bottle count. | UNCHECKED, retired (removed from the code 4 Dec 2026, kept here as a record) |
