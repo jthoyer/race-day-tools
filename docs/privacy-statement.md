@@ -1,99 +1,76 @@
 # Privacy statement (draft)
 
-> **Old draft. Do not publish it as it stands.** Saved from pull request 29 on 1 January 2027 (RD-040). The text below was written on 12 November 2026 and has not been updated. Known to be wrong today:
->
-> - It says email is not built. It is built, and the PDF goes through Resend. The app runs on Cloudflare.
-> - It says "We use no analytics". The app adds up anonymous daily counts of visits, steps and race cards ([analytics.md](analytics.md)).
-> - It says nothing about the feedback form, which emails a message to the owner, with a reply address if the person gives one.
-> - It does not mention the links to paid packs on Gumroad.
-> - The race card and plan have changed since (no generated fluid or sodium figure).
->
-> Nothing else in it has been checked against the code.
-
-**Status:** draft, written 12 November 2026. It describes the email feature in spec criterion 28, which is **not built**. Do not publish it as `public/privacy.html` until the blanks in square brackets are filled in and the owner has read it. It must be true on the day the first email goes. This is not legal advice: check it against the Australian Privacy Act and the Spam Act 2003 before launch.
-
-Facts the owner has decided: the address is used once (H1), sending the card does not create an account, and no printing from the phone. Everything in square brackets depends on D4 (which email service) and is not decided.
+**Status:** draft, rewritten 1 January 2027 from the code (RD-040). **Not published.** Fill every blank in square brackets, check the notes at the end, and have it read before it becomes a page. It is not legal advice.
 
 ---
 
 ## Text for the page
 
-### How we use your email
+### Your privacy
 
-TRI Momentum can email you your race card as a PDF. You give us your email address for that. This page says what we send, what we keep, and what we don't.
+TRI Momentum is a free race planner at race.trimomentum.com. You don't need an account. Here is what stays with you, what leaves your device, and when.
 
-### What we send
+### What stays on your device
 
-We send two things to our email service, [service name, country].
+Your plan and the numbers you type (such as body weight, test results, sweat rate, gut figure, race and products) are saved in your browser's storage. We can't see them. We set no cookies.
 
-- **Your email address.**
-- **Your race card.** The race name, date and distance, your pace targets and finish range, and your nutrition plan: carbs an hour, gel times and drinks. It also carries the "not medical advice" note.
+To delete them, clear this site's data in your browser. If someone else uses the same browser, they can see your plan.
 
-The service sends you one email with the PDF. [Confirm where the service stores and handles data. If it is outside Australia, say so here and name the country.]
+### If you email your race card
 
-### The email we send you
+We send your email address and a PDF of your race card to our email service, Resend, which sends you one email. The PDF holds your race name and date, distance, pace targets, finish time, and gel, carb and drink plan. It does not hold your body weight, test results or sweat rate.
 
-You asked for it, so we send it. It comes from TRI Momentum, [sender name and address], and says who sent it.
+We keep no copy of the address or the PDF, and we don't add you to a list. Resend keeps [what Resend keeps, where, and for how long].
 
-It carries your race card and nothing else. It has no advert and no offer. If we ever want to send you anything more, we will ask you first, and you can say no.
+### If you send us feedback
 
-### What we don't send
+Your message, the name of the screen you were on, and your email address if you give one, go to our inbox through Resend. We use your address only to reply. We keep the email [how long].
 
-Anything that isn't on your race card stays on your phone. That includes your body weight, your fitness test results and your sweat rate.
+Please don't put health details or anyone else's information in a message.
 
-We use no analytics. We set no cookies. We don't track you.
+### What we count
 
-### What stays on your phone
+We add up four things each day: visits and where they came from (for example, "google.com"), screens reached, race cards opened, and race cards emailed. We count the last two by race distance.
 
-Your plan stays in your phone's browser storage. It never left your phone before, and it still doesn't, apart from the card you ask us to send.
+A count holds no name, no address, no ID and nothing you typed. If your browser sends Do Not Track or Global Privacy Control, we don't count you.
 
-We don't save your email address on your phone. We use it once, to send your card. It goes when you leave the page.
+### Who else handles your data
 
-### What we keep
+- **Cloudflare** runs the site and holds the counts. Like any web host, it sees your IP address when you visit. It keeps [what Cloudflare logs, and for how long].
+- **Resend** sends our email.
 
-[To confirm with the email service: what it keeps (the address, the message, a delivery record), where, and for how long.]
+To slow down abuse, the email and feedback services briefly hold a scrambled (hashed) form of your IP address, and of the address you send a card to, in memory. It is never saved to disk by our code.
 
-We keep no list of addresses. We don't use your address for anything else. We don't sell it or share it.
+These companies may handle data outside Australia, including in [countries].
 
-### No account
+We don't sell your information.
 
-Adding your email doesn't create an account. We don't ask you to make one.
+### Links to paid products
+
+Some links go to our products on Gumroad. The link says which page you clicked from, not who you are. What you give Gumroad falls under Gumroad's privacy policy.
 
 ### Your choices
 
-You don't need to give an email. Your plan works on your phone without one.
+You can plan a race without emailing anything or sending feedback.
 
-If our email service keeps a record of your address, you can ask us to delete it. Write to [contact address]. We will pass the request on and tell you when it is done.
+To see, correct or delete what we hold about you, write to [contact address]. We reply within [number] days.
 
-### See or correct your information
+### Complaints
 
-You can ask what we hold about you, and ask us to correct it. Write to [contact address]. We will reply within [number] days.
-
-Because we use your address once and don't save it, there may be little to show you. [Confirm with the email service what it holds, so this answer is true.]
-
-### If you have a complaint
-
-Write to us first, at [contact address]. We will reply within [number] days.
-
-If you are not happy with our answer, you can complain to the Office of the Australian Information Commissioner (OAIC) at oaic.gov.au.
+Write to [contact address] first. If our answer doesn't satisfy you, you can contact the Office of the Australian Information Commissioner at oaic.gov.au.
 
 ### Who we are
 
-TRI Momentum, [legal name and contact].
+[Legal name], trading as TRI Momentum. [Contact address.]
 
-### Changes
-
-If this changes, we update this page and its date. Last updated: [date of launch].
+Last updated: [date].
 
 ---
 
 ## Notes for the owner
 
-- **Added 12 November 2026:** the email section (consent, who sent it, no advert), a note on where the service handles data (APP 8), a way to see or correct your information (APPs 12 and 13) and a complaints route. These came from a check against general knowledge and secondary sources. The OAIC and ACMA pages themselves could not be read in the session, so confirm each point against them or with a lawyer.
-- **Does the Privacy Act apply to you?** Businesses with annual turnover of A$3 million or less are generally exempt, with exceptions. Whether that still holds in 2026 is unconfirmed. The statement is written to be true either way. Decide whether to say "we follow the Australian Privacy Principles" in so many words. It would be a promise.
-- **Spam Act:** the card email is something the person asked for. It stays outside "commercial" messages only while it has no promotion. Add a promotion and it needs consent, sender identification and an unsubscribe link, with the unsubscribe honoured within five working days (ACMA's figure; confirm).
-
-- **Blanks:** service name and country, what it keeps and for how long, a contact address, legal name, launch date.
-- **Wording to check:** "We keep no list of addresses" is true only if the service keeps nothing we can read back as a list. Confirm it before launch, or change the sentence.
-- **If H2 (account creation, backlog RD-038) goes ahead,** the "No account" and "What we keep" sections change first.
-- **Sign-up counting (Gate 1)** would be a second use of the address. It needs its own decision and a line here.
+- **Blanks:** legal name, contact address, reply time, how long you keep feedback email, Resend's and Cloudflare's retention and countries. Take the last two from their own terms. Nobody has checked them.
+- **Check in the dashboards:** that no Cloudflare log, analytics or error tool is switched on that keeps more than this says. "We set no cookies" is true of our code; Cloudflare can add its own if a security feature is on.
+- **"We keep no copy":** true of our code. Resend keeps a record of what it sends, likely including the card.
+- **For the lawyer:** whether the Privacy Act applies to you at all, and whether body weight and sweat rate count as health information (they stay on the device).
+- **Keep it true:** a new count, network call or stored field changes this page.
