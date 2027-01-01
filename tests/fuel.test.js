@@ -589,3 +589,13 @@ test('the fuelling stance line is the owner\'s approved wording, and sets no fig
   assert.equal(F.ADVICE_NOTE, 'A planning guide built from your own numbers. Not medical advice or a nutrition prescription. Take questions about your plan to a coach or sports dietitian. Stop and get medical help for serious, unusual or worsening symptoms.');
   assert.doesNotMatch(F.ADVICE_NOTE, /\d/);
 });
+
+// RD-034 (1 Jan 2027): a high gut figure gets a question, never a block or a change to the plan.
+test('a gut figure over 60 is warned about, 60 is not, and the plan is still made', () => {
+  const at = (gut) => F.planFuel({ distance: '70.3', bikeMin: 160, runMin: 110, heat: 'warm', gut, sweat: 0.8, gel: { name: 'Gel', carbs: 25, sodium: 50 }, drink: null });
+  const warned = (p) => p.warnings.some((w) => /over 60 g an hour/.test(w));
+  assert.equal(warned(at(61)), true);
+  assert.equal(warned(at(60)), false);
+  assert.equal(at(90).ok, true);
+  assert.equal(at(90).bike.carbsPerHour, at(61).bike.carbsPerHour, 'the warning moves nothing');
+});
