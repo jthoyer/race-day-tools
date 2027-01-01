@@ -24,10 +24,7 @@ These are listed so the next pass knows where to look. None was read, so none is
 
 - Wilderness Medical Society EAH guideline, 2019 update (Bennett et al., 2020), `doi.org/10.1016/j.wem.2019.11.003`.
 - Third International EAH Consensus (2015), `doi.org/10.1097/jsm.0000000000000221`.
-- Abbiss et al. (2014), factors influencing pacing in triathlon, PubMed 25258562.
-- Pacing strategies in Sprint, Olympic and half-Ironman triathlons (2015), PubMed 25557388.
 - Burke et al. (2026), *From Metabolism to Medals*, `doi.org/10.1016/j.tjnut.2026.101442`.
-- Jeukendrup (2014), on multiple transportable carbohydrates, named in RD-034.
 - The ACSM position stands on nutrition and on fluid replacement, named in `fuel.js` and RD-048.
 
 The publisher pages for the first two answered 403 from this environment, and PubMed answered with a blocked page. A copy on PubMed Central, or one you supply, would unblock them.
@@ -43,6 +40,16 @@ According to PubMed. Nothing below marks a range checked, and no number changed.
 | Wu et al. (2015), pacing in sprint, Olympic and half-Ironman races, [10.1007/s00421-014-3096-2](https://doi.org/10.1007/s00421-014-3096-2) | Abstract only. Eight trained men. | No intensity-factor figures in the abstract. | `BIKE_IF`: nothing either way. |
 | ACSM, AND and DC joint position (2016), [10.1249/MSS.0000000000000852](https://doi.org/10.1249/MSS.0000000000000852) | Abstract only. | No figures in the abstract. | None. |
 | Wilderness Medical Society EAH guideline (2019), [10.1016/j.wem.2019.11.003](https://doi.org/10.1016/j.wem.2019.11.003) | Abstract only. | About recognising and treating hyponatraemia. No drinking volumes in the abstract. | None. |
+
+Read later the same day, for the range sheet on RD-005 (abstracts only, according to PubMed):
+
+| Source | What the abstract says | Rows it touches |
+| --- | --- | --- |
+| Burke et al. (2011), *Carbohydrates for training and competition*, [10.1080/02640414.2011.585473](https://doi.org/10.1080/02640414.2011.585473) | About 1 h of hard work needs small amounts or a mouth rinse. Longer: 30 to 60 g/h. Over 2.5 h: up to 90 g/h. Not specific to cycling. | `CARB_CEILING` (partial), `MIX_LONG_BIKE_MIN` |
+| Pfeiffer et al. (2012), intake in endurance races, [10.1249/MSS.0b013e31822dc809](https://doi.org/10.1249/MSS.0b013e31822dc809) | What athletes took, not a target. Marathon 35 g/h on average; 70.3 65 g/h over the race. | Run `CARB_CEILING`: context only |
+| Bosquet et al. (2007), taper meta-analysis, [10.1249/mss.0b013e31806010e0](https://doi.org/10.1249/mss.0b013e31806010e0) | A 2-week taper with volume down 41 to 60% worked best. Competitive athletes, not triathlon distances. | `TAPER` (partial support for 14 days) |
+
+The two triathlon pacing papers in the list below were both read on 1 January 2027: 25258562 is Wu et al. (2014) and 25557388 is Wu et al. (2015). Jeukendrup (2014) was read too.
 
 The Third EAH Consensus (2015), [10.1097/JSM.0000000000000221](https://doi.org/10.1097/JSM.0000000000000221), has no abstract on PubMed and was not read.
 
