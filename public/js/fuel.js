@@ -15,14 +15,16 @@
 
   // UNCHECKED, except where this says CHECKED. Upper carb targets (g an hour) before the gut cap. Common guidance: 30-60 g/h for
   // events of 1-2.5 hours, up to 90 g/h beyond 2.5 hours with mixed sugars.
-  // The sprint row copies the Olympic ceilings and the Ironman row copies the 70.3 ceilings (18 Nov 2026). They are
-  // placeholders for the owner to check, not figures from a source. The gut figure still caps every leg.
-  // CHECKED by the owner, 1 Jan 2027 (RD-005), for the bike only, against cycling sources:
+  // The Ironman row copies the 70.3 ceilings (18 Nov 2026). The gut figure still caps every leg.
+  // CHECKED by the owner, 1 Jan 2027 (RD-005), the bike figures against cycling sources:
   //   70.3 and Ironman bike 90: UCI position statement on nutrition for cycling (2026); Burke et al. (2011).
   //   Olympic (standard) bike 60: UCI (2026), 30-60 g/h for 1-2.5 h.
-  // Still UNCHECKED: the Sprint bike figure and every run figure.
+  // CHECKED by the owner, 1 Jan 2027 (RD-005):
+  //   70.3 and Ironman run 60: Jeukendrup et al. (2005), triathlon, 60-70 g/h; Burke et al. (2019), distance running.
+  // Still UNCHECKED: both Sprint figures and the Olympic run. The Sprint bike was lowered from 60 to 30 (owner, 1 Jan 2027),
+  // because about an hour of racing needs only small amounts (Burke et al., 2011). No source gives 30 itself.
   var CARB_CEILING = {
-    sprint: { bike: 60, run: 30 },
+    sprint: { bike: 30, run: 30 },
     standard: { bike: 60, run: 30 },
     '70.3': { bike: 90, run: 60 },
     ironman: { bike: 90, run: 60 }
@@ -58,8 +60,9 @@
     'The plan never goes above it, on any leg. If you are not sure, talk to your coach or a dietitian.'
   ];
 
-  // UNCHECKED. Typical sweat rate (L an hour) when the athlete has not tested. Marked Typical (RP-02-W1).
-  var TYPICAL_SWEAT = { mild: 0.6, warm: 0.8, hot: 1.1 };
+  // The forecast heat choices. There is no typical sweat rate: no source gives one by heat, so the figures were removed
+  // (RD-005, owner decision, 1 Jan 2027). A sweat rate shows only when the athlete types their own.
+  var HEATS = ['mild', 'warm', 'hot'];
 
   // UNCHECKED, an input limit and not advice. The drink servings an hour the athlete picks for the bike: from none to
   // DRINK_SERVINGS.max in half servings, with DRINK_SERVINGS.start used when none is picked or an older plan has none.
@@ -163,7 +166,7 @@
     if (!between(input.bikeMin, BIKE_MIN[0], BIKE_MIN[1])) errs.push({ field: 'bikeMin', message: 'Enter a bike time between 0:20 and 15:00.' });
     if (!between(input.runMin, RUN_MIN[0], RUN_MIN[1])) errs.push({ field: 'runMin', message: 'Enter a run time between 0:15 and 9:00.' });
     if (!between(input.gut, 0, 120)) errs.push({ field: 'gut', message: 'Enter the carbs your gut handles, 0 to 120 g an hour.' });
-    if (input.sweat != null && !between(input.sweat, 0.2, 3)) errs.push({ field: 'sweat', message: 'Enter a sweat rate between 0.2 and 3 L an hour, or use a typical value.' });
+    if (input.sweat != null && !between(input.sweat, 0.2, 3)) errs.push({ field: 'sweat', message: 'Enter a sweat rate between 0.2 and 3 L an hour, or leave it blank.' });
     if (!input.gel || !(isNum(input.gel.carbs) && input.gel.carbs > 0) || !between(input.gel.sodium, 0, 5000)) errs.push({ field: 'gel', message: 'Pick a gel or chew with its carbs per serve.' });
     // A blank is "not picked", never zero servings. A figure that is not a whole or half serving is refused, not rounded.
     if (input.drinkServings != null && !(between(input.drinkServings, DRINK_SERVINGS.min, DRINK_SERVINGS.max) && Math.round(input.drinkServings * 2) === input.drinkServings * 2)) errs.push({ field: 'drinkServings', message: 'Pick drink servings an hour from ' + DRINK_SERVINGS.min + ' to ' + DRINK_SERVINGS.max + ', in halves.' });
@@ -172,7 +175,7 @@
   }
 
   /*
-   * input: { distance, bikeMin, runMin, heat, gut (g/h), sweat (L/h or null for typical),
+   * input: { distance, bikeMin, runMin, heat, gut (g/h), sweat (their own L/h, or null),
    *          gel: product (gel or chew), drink: product or null, drinkServings (an hour on the bike, optional) }
    */
   function planFuel(input) {
@@ -180,9 +183,8 @@
     if (errors.length) return { ok: false, errors: errors };
 
     var d = input.distance;
-    var heat = TYPICAL_SWEAT[input.heat] ? input.heat : 'warm';
-    var sweatTypical = input.sweat == null;
-    var sweat = sweatTypical ? TYPICAL_SWEAT[heat] : input.sweat;
+    var heat = HEATS.indexOf(input.heat) >= 0 ? input.heat : 'warm';
+    var sweat = input.sweat == null ? null : input.sweat;
     var gut = input.gut;
     var gel = input.gel;
     var drink = input.drink || null;
@@ -194,7 +196,6 @@
     if (gut > HIGH_GUT) {
       warnings.push('Your gut figure is over ' + HIGH_GUT + ' g an hour. Use a figure this high only if you have taken it in long training without stomach trouble.');
     }
-    if (sweatTypical) warnings.push('Sweat rate is a typical value for ' + heat + ' weather. It is shown for context only. It is not an intake target.');
 
     // ---- Bike ----
     var bikeH = input.bikeMin / 60;
@@ -275,7 +276,6 @@
       distance: d,
       heat: heat,
       sweat: sweat,
-      sweatTypical: sweatTypical,
       gut: gut,
       preRace: 'Optional: a gel about ' + PRE_SWIM_GEL_MIN + ' minutes before the swim start, if you have practised it.',
       preRaceMin: PRE_SWIM_GEL_MIN,
@@ -315,6 +315,14 @@
     };
   }
 
+  // The sweat rate to show for a plan: the athlete's own, or null. A plan saved before 1 January 2027 can hold a typical
+  // figure (sweatTypical) and a warning about it. Neither is shown now.
+  function ownSweat(plan) {
+    return plan && !plan.sweatTypical && isNum(plan.sweat) ? plan.sweat : null;
+  }
+  function planWarnings(plan) {
+    return ((plan && plan.warnings) || []).filter(function (w) { return !/^Sweat rate is a typical value/.test(w); });
+  }
   // A product name without the old " (typical)" tag. A plan saved before the tag was dropped still holds the tagged
   // name, so every screen that prints a plan's product names reads them through this. Anything else is left alone.
   function plainName(name) {
@@ -325,11 +333,12 @@
     GUT_EXPLAIN: GUT_EXPLAIN,
     plainName: plainName,
     CARB_CEILING: CARB_CEILING,
+    ownSweat: ownSweat,
+    planWarnings: planWarnings,
     MIX_FREE_CARBS: MIX_FREE_CARBS,
     MIX_LONG_BIKE_MIN: MIX_LONG_BIKE_MIN,
     carbTypeOf: carbTypeOf,
     DISTANCE_MESSAGE: DISTANCE_MESSAGE,
-    TYPICAL_SWEAT: TYPICAL_SWEAT,
     DRINK_SERVINGS: DRINK_SERVINGS,
     DEFAULT_PRODUCTS: DEFAULT_PRODUCTS,
     CARB_PICK: CARB_PICK,

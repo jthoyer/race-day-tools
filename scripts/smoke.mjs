@@ -612,7 +612,7 @@ check(!(await page.getByText('Pace targets saved to your race card').count()), '
 check((await page.getByText('Built from your pacing. Change anything that looks wrong.').isVisible()), 'Step 3 has its subtitle');
 const gutBox = page.getByLabel('Carbs your gut handles');
 check((await gutBox.inputValue()) === '' && !(await gutBox.getAttribute('placeholder')), 'The gut field starts with no value and no numeric placeholder');
-check(/Typical for warm: 0\.8 L\/hr/.test(await appText()), 'The sweat question offers "Typical for warm: 0.8 L/hr"');
+check(!/Typical for (mild|warm|hot)/.test(await appText()) && (await page.locator('#f-details-sweat').inputValue()) === '', 'The sweat rate is optional, starts blank and offers no typical figure');
 check((await page.locator('.tl').count()) === 0 && (await page.getByRole('button', { name: /Next: get your race card|Update my race card/ }).count()) === 0 && (await page.getByText('To see your plan:').isVisible()) && /gut handles/i.test(await page.locator('.info.warn').innerText()), 'With no gut figure there are no leg cards, no save button, and a message says what is needed');
 await wordsClean('Step 3 (first time)');
 // Bad entries show by the field once the person leaves it, and the plan does not use them.
@@ -628,31 +628,31 @@ check((await gutBox.getAttribute('aria-invalid')) === 'true' && (await planGone(
 await gutBox.fill('');
 await gutBox.blur();
 check((await store()).details.gut === null && (await gutBox.getAttribute('aria-invalid')) === 'true' && (await planGone()), 'A blank gut figure shows a message and is stored as null, never zero');
-// An own sweat rate: blank, unreadable and out of range are refused, never swapped for the typical rate.
+// An own sweat rate: blank is fine (not tested); unreadable and out of range are refused.
 await gutBox.fill('70');
 await settle();
 check((await page.locator('.tl').count()) === 2 && (await gutBox.getAttribute('aria-invalid')) === null, 'A gut figure of 70 clears the message and makes the plan');
-await page.getByRole('button', { name: 'I know mine' }).click();
 const sweatBox = page.locator('#f-details-sweat');
 await sweatBox.focus();
 await sweatBox.blur();
-check((await sweatBox.getAttribute('aria-invalid')) === 'true' && (await planGone()), 'A blank own sweat rate shows a message and makes no plan (it is not swapped for typical)');
+check((await sweatBox.getAttribute('aria-invalid')) === null && (await page.locator('.tl').count()) === 2 && !/sweat rate is/.test(await appText()), 'A blank sweat rate is accepted and no rate is quoted');
 await sweatBox.fill('abc');
 await sweatBox.blur();
+await settle();
 check((await sweatBox.getAttribute('aria-invalid')) === 'true' && (await planGone()) && (await store()).details.sweat === null, 'An unreadable own sweat rate shows a message and makes no plan');
 await sweatBox.fill('5');
 await sweatBox.blur();
+await settle();
 check((await sweatBox.getAttribute('aria-invalid')) === 'true' && (await planGone()), 'An own sweat rate of 5 shows a message and makes no plan');
 await sweatBox.fill('0.9');
 await settle();
 check((await sweatBox.getAttribute('aria-invalid')) === null && (await page.locator('.tl').count()) === 2 && (await store()).details.sweat === 0.9, 'An own sweat rate of 0.9 is used');
-check(/sweat rate is 0\.9 L an hour\. It is context, not an intake target/.test(await appText()) && !/typical sweat rate/.test(await page.locator('.info.warn').last().innerText()), 'The cap note names the rate that was typed');
-// Heat stays on step 3, and changes the typical line.
-await page.getByRole('button', { name: 'I know mine' }).waitFor();
+check(/sweat rate is 0\.9 L an hour\. It is context, not an intake target/.test(await appText()) && !/typical/i.test((await page.locator('.info.warn').last().innerText()).replace(/Typical ranges, not medical advice\./, '')), 'The cap note names the rate that was typed');
+// Heat stays on step 3.
 await page.getByRole('button', { name: /Hot/ }).click();
-check((await store()).race.heat === 'hot' && /Typical for hot: 1\.1 L\/hr/.test(await appText()), 'Hot sets race.heat and changes the "Typical for" line');
+check((await store()).race.heat === 'hot', 'Hot sets race.heat');
 await page.getByRole('button', { name: /Warm/ }).click();
-check((await store()).race.heat === 'warm' && /Typical for warm: 0\.8 L\/hr/.test(await appText()), 'Warm sets race.heat again');
+check((await store()).race.heat === 'warm', 'Warm sets race.heat again');
 await settle();
 
 // Order, S3 extended.
@@ -872,13 +872,13 @@ check(await changeLink.evaluate((e) => e.getBoundingClientRect().height >= 44), 
 check((await page.getByRole('button', { name: 'Update my race card' }).isVisible()) && (await page.locator('.actions .btn:not(.ghost)').count()) === 1, 'With a saved plan the yellow action is "Update my race card"');
 await changeLink.click();
 check((await page.getByLabel('Carbs your gut handles').inputValue()) === '70', 'Change opens the questions, with the current gut figure');
-await page.getByRole('button', { name: /Typical for warm/ }).click();
+await page.locator('#f-details-sweat').fill('');
 await page.getByLabel('Carbs your gut handles').fill('0');
 await settle();
 await page.reload();
 await page.getByRole('heading', { name: 'Review nutrition' }).waitFor();
 const gs0 = (await page.locator('section.card', { has: page.getByText('Your gut and sweat', { exact: true }) }).innerText()).replace(/\n+/g, ' ');
-check(/Your gut handles\s*0 g\/hr/.test(gs0) && /Typical for warm: 0\.8 L\/hr/.test(gs0) && !/null/.test(gs0), 'A gut figure of 0 counts as set and shows "0 g/hr", never "null"');
+check(/Your gut handles\s*0 g\/hr/.test(gs0) && /Sweat rate\s*Not tested/.test(gs0) && !/null/.test(gs0), 'A gut figure of 0 counts as set and shows "0 g/hr", never "null"');
 await page.getByRole('link', { name: 'Change' }).click();
 await page.getByLabel('Carbs your gut handles').fill('70');
 await settle();
@@ -1159,10 +1159,10 @@ await page.context().close();
 
 
 // ---------------------------------------------------------------------------------------------------------------
-// Scenario 6: a save from main whose own sweat rate is blank. Isolation: fresh context. This is the captured fixture
-// with ONLY details.sweatTypical set to false and details.sweat left null; nothing else is changed. The plan is not
-// called out of date for it (criterion 27); home and the card say plainly what is needed, and step 3 makes no plan.
-const SWEAT_NEEDED = 'Add your sweat rate on step 3, or use a typical value.';
+// Scenario 6: a save from main that chose "I know mine" and left the rate blank. Isolation: fresh context. This is the
+// captured fixture with ONLY details.sweatTypical set to false. A blank rate now means "not tested", so nothing is
+// needed and nothing is out of date. A rate out of range still is.
+const SWEAT_NEEDED = 'Check your sweat rate on step 3, or leave it blank.';
 const blankSweat = withServings(fixture);
 blankSweat.details.sweatTypical = false;
 blankSweat.details.sweat = null;
@@ -1170,27 +1170,29 @@ await fresh('blank own sweat', { init: { fn: ([k, v]) => { if (!localStorage.get
 await page.goto(base + '/index.html#/');
 await page.getByRole('heading', { name: /Sprint Cup/ }).waitFor();
 let bt = await appText();
-check(bt.includes(SWEAT_NEEDED) && !/Out of date|changed since/i.test(bt), 'Blank own sweat: home says the sweat rate is needed and shows no out-of-date text');
+check(!bt.includes(SWEAT_NEEDED) && !/Out of date|changed since/i.test(bt), 'Blank own sweat: home asks for nothing and shows no out-of-date text');
 await page.goto(base + '/index.html#/card');
+await page.reload();
 bt = await appText();
-check(bt.includes(SWEAT_NEEDED) && !/changed since|out of date/i.test(bt) && (await page.locator('.racecard .notice a', { hasText: 'step 3' }).getAttribute('href')) === '#/fuel', 'Blank own sweat: the card says it, links to step 3, and shows no out-of-date text');
+check(!bt.includes(SWEAT_NEEDED) && !/changed since|out of date/i.test(bt) && !/Sweat rate is a typical value|sweat rate is 0\.8/i.test(bt), 'Blank own sweat: the card asks for nothing and quotes no typical figure');
 await page.goto(base + '/index.html#/fuel');
 await page.reload();
 await page.getByRole('heading', { name: 'Review nutrition' }).waitFor();
-check(/sweat rate/i.test(await page.locator('.info.warn').first().innerText()) && (await page.locator('.tl').count()) === 0 && (await page.getByRole('button', { name: /Next: get your race card|Update my race card/ }).count()) === 0, 'Blank own sweat: step 3 shows the sweat message and makes no plan and no save');
-// Then the gut figure changes (70 to 40) and the person leaves without a valid sweat rate: the plan is out of date AND
-// the sweat rate is needed. Both notices show; the sweat line never hides the out-of-date one.
-await page.getByLabel('Carbs your gut handles').fill('40');
+check((await page.locator('.tl').count()) > 0 && !/typical value|0\.8 L/i.test(await appText()), 'Blank own sweat: step 3 makes a plan and shows no typical figure');
+// Then a rate out of range is typed and left: the plan is out of date AND the rate needs a look. Both notices show.
+await page.getByRole('link', { name: 'Change' }).click();
+await page.locator('#f-details-sweat').fill('9');
 await settle();
-const both = async (where, t) => check(/changed since this plan|Out of date/i.test(t) && t.includes(SWEAT_NEEDED), `Blank own sweat and a changed gut figure: ${where} shows both the out-of-date notice and the sweat line`);
+check((await page.locator('.tl').count()) === 0, 'A sweat rate of 9 makes no plan');
+const both = async (where, t) => check(/changed since this plan|Out of date/i.test(t) && t.includes(SWEAT_NEEDED), `A sweat rate out of range: ${where} shows both the out-of-date notice and the sweat line`);
 await page.goto(base + '/index.html#/');
 await page.reload();
 await both('home', await appText());
-check((await page.locator('li.step', { hasText: 'Review nutrition' }).locator('.d').innerText()).trim() === 'Out of date: Edit to update it. Add your sweat rate on step 3, or use a typical value.', 'Home\'s step 3 line reads as two sentences when both notices show')
+check((await page.locator('li.step', { hasText: 'Review nutrition' }).locator('.d').innerText()).trim() === 'Out of date: Edit to update it. Check your sweat rate on step 3, or leave it blank.', 'Home\'s step 3 line reads as two sentences when both notices show')
 await page.goto(base + '/index.html#/card');
 await page.reload();
 await both('the card', await appText());
-check((await page.locator('.racecard .notice.warn').allInnerTexts()).map((t) => t.trim()).join('|') === 'Your splits, details or products changed since this plan. Open Nutrition to update it.|Add your sweat rate on step 3, or use a typical value.', 'The card shows the two notices as separate sentences')
+check((await page.locator('.racecard .notice.warn').allInnerTexts()).map((t) => t.trim()).join('|') === 'Your splits, details or products changed since this plan. Open Nutrition to update it.|Check your sweat rate on step 3, or leave it blank.', 'The card shows the two notices as separate sentences')
 await page.context().close();
 
 // ---------------------------------------------------------------------------------------------------------------

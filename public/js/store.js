@@ -10,7 +10,7 @@
 
   function blank() {
     return {
-      details: { weight: null, sweat: null, sweatTypical: true, gut: null },
+      details: { weight: null, sweat: null, gut: null },
       fitness: { mode: 'power', css: null, ftp: null, ftpRecent: true, runThreshold: null, bikeLthr: null, runLthr: null, steadySpeed: null },
       // race: { name, distance, date, taperDays, t1, t2, course, heat, pace, fuel, splits, splitsByHand }
       // distance is 'sprint', 'standard', '70.3' or 'ironman'; 'standard' is shown as Olympic. An older save may also hold start and
@@ -60,7 +60,11 @@
   function load() {
     try {
       var raw = root.localStorage && root.localStorage.getItem(KEY);
-      return merge(blank(), raw ? JSON.parse(raw) : null);
+      var saved = raw ? JSON.parse(raw) : null;
+      // A save from before 1 Jan 2027 that used a typical sweat rate may still hold a number in the hidden own field.
+      // It was not in use then, so it is not read as the athlete's own now.
+      if (isObj(saved) && isObj(saved.details) && saved.details.sweatTypical === true) saved.details.sweat = null;
+      return merge(blank(), saved);
     } catch (err) {
       warnOnce(err);
       return blank();

@@ -41,7 +41,7 @@ test('the plan works out no fluid amount, sip, bottle count or sodium target', (
         }
       }
       assert.equal('bottles' in p.carry, false);
-      assert.equal(p.sweat, sweat == null ? F.TYPICAL_SWEAT[heat] : sweat, 'the sweat rate still shows, as context');
+      assert.equal(p.sweat, sweat, 'only the athlete\'s own sweat rate, never a typical one');
     }
   }
   for (const gone of ['REPLACE', 'FLUID_FLOOR', 'FLUID_CEILING', 'BOTTLE_L', 'BOTTLES_ON_BIKE', 'SODIUM_PER_L', 'SODIUM_RANGE']) {
@@ -109,7 +109,7 @@ test('the worked example gives a sensible 70.3 plan', () => {
   assert.ok(p.bike.carbsPerHour >= 55 && p.bike.carbsPerHour <= 70);
   assert.ok(p.bike.gels >= 2 && p.bike.gels <= 5);
   assert.ok(p.run.gels >= 3);
-  assert.equal(p.sweatTypical, true);
+  assert.equal(p.sweat, null);
 });
 
 test('gel times are in order, on 5-minute marks and clear of the last 10 minutes', () => {
@@ -598,4 +598,21 @@ test('a gut figure over 60 is warned about, 60 is not, and the plan is still mad
   assert.equal(warned(at(60)), false);
   assert.equal(at(90).ok, true);
   assert.equal(at(90).bike.carbsPerHour, at(61).bike.carbsPerHour, 'the warning moves nothing');
+});
+
+// RD-005, owner decisions of 1 January 2027.
+test('a sprint bike leg is held at 30 g an hour, whatever the gut figure', () => {
+  const gel = { name: 'Gel', carbs: 25, sodium: 50, carbType: 'multi' };
+  const p = F.planFuel({ distance: 'sprint', bikeMin: 40, runMin: 25, heat: 'warm', gut: 90, sweat: null, gel, drink: null });
+  assert.equal(p.bike.target, 30);
+  assert.ok(p.bike.carbsPerHour <= 30);
+});
+
+test('there is no typical sweat rate, and an older typical figure is never shown', () => {
+  assert.equal('TYPICAL_SWEAT' in F, false);
+  const old = { sweat: 0.8, sweatTypical: true, warnings: ['Sweat rate is a typical value for warm weather. It is shown for context only.', 'Another'] };
+  assert.equal(F.ownSweat(old), null);
+  assert.deepEqual(F.planWarnings(old), ['Another']);
+  assert.equal(F.ownSweat({ sweat: 0.9, sweatTypical: false }), 0.9);
+  assert.equal(F.ownSweat({ sweat: null }), null);
 });
