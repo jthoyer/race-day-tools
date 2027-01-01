@@ -301,6 +301,7 @@
     goodChangeover: goodChangeover,
     CHANGEOVER_MESSAGE: CHANGEOVER_MESSAGE,
     BIKE_IF: BIKE_IF,
+    BIKE_MODEL: BIKE_MODEL,
     bikeSpeed: bikeSpeed,
     bikeTarget: bikeTarget,
     validate: validate,

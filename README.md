@@ -107,6 +107,8 @@ Decided 2 Dec 2026: the race card carries a link to another site, "See the pack 
 
 Decided 3 Dec 2026: the footer of every app screen carries two plain links under the Truisms links, "70.3 Fuel Rehearsal Workbook" and "Race Weekend Operations Pack", each tagged "On Gumroad". The pack is the same product as the race card link (one `PACK_URL`). The workbook link is "70.3 Fuel Rehearsal Workbook" tagged "On Gumroad" (the product's own name, so the word "fuel" is allowed there, an exception to criterion 26), to the owner's paid PDF workbook, under the Truisms links (criterion 37). Same rules as the pack link: a new tab with `rel="noopener"`, not a request by the app, no count, no plan data in the link, the content policy unchanged. The product page was live when this was decided. The owner is asked to confirm the wording (D6 stays open).
 
+Since 1 Jan 2027 (RD-092) each pack link ends in a fixed label, `?ref=app-card` or `?ref=app-footer`, as the race pages already do with `?ref=races-<slug>`. Gumroad's own analytics can then show where a click came from. The label is the same for everyone, carries no plan data, and the app still counts nothing.
+
 ## Contributing
 
 Branches, checks, the safety rules and the policy on AI agents are in [CONTRIBUTING.md](CONTRIBUTING.md). Agents also follow [AGENTS.md](AGENTS.md).

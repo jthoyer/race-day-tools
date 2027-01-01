@@ -482,7 +482,7 @@
           h('a', { href: WORKBOOK_URL, target: '_blank', rel: 'noopener' },
             '70.3 Fuel Rehearsal Workbook', h('span', { class: 'tag' }, 'On Gumroad'), h('span', { class: 'sr-only' }, ' (opens in a new tab)'))),
         h('li', null,
-          h('a', { href: PACK_URL, target: '_blank', rel: 'noopener' },
+          h('a', { href: PACK_URL + '?ref=app-footer', target: '_blank', rel: 'noopener' },
             'Race Weekend Operations Pack', h('span', { class: 'tag' }, 'On Gumroad'), h('span', { class: 'sr-only' }, ' (opens in a new tab)')))));
   }
 
@@ -1007,7 +1007,7 @@
     return h('section', { class: 'card pack', 'aria-labelledby': 'pack-h' },
       h('h2', { class: 'legname', id: 'pack-h' }, 'Racing away from home?'),
       h('p', { class: 'help' }, 'The Race Weekend Operations Pack is a template for your race-week itinerary, check-in and packing. It is a paid download, sold on Gumroad. It is not part of this app.'),
-      h('a', { class: 'btn ghost', href: PACK_URL, target: '_blank', rel: 'noopener' },
+      h('a', { class: 'btn ghost', href: PACK_URL + '?ref=app-card', target: '_blank', rel: 'noopener' },
         'See the pack on Gumroad', h('span', { class: 'sr-only' }, ' (opens in a new tab)')));
   }
 
