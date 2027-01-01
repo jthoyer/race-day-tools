@@ -388,3 +388,23 @@ test('RD-012: the gut guide is a guide page with the tool inside, no example fig
   assert.match(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'), /guides\/gut-carbs\.html/);
   assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'js', 'embed.js'), 'utf8'), /: '60'/, 'the guide tool puts no number in the gut field as a placeholder');
 });
+
+test('RD-001: the gels guide quotes only the checked bike figures, its example matches the maths, and it links to the planner', () => {
+  const src = html['guides/race-fuel.html'];
+  const text = visibleText(src);
+  const F = require('../public/js/fuel.js');
+  const figures = [...text.matchAll(/(\d+) g an hour/g)].map((m) => Number(m[1]));
+  assert.deepEqual(figures, [F.MIX_FREE_CARBS, 60, F.MIX_FREE_CARBS, F.CARB_CEILING['70.3'].bike], 'the start limit in the sum, the example gut figure, then the two checked limits');
+  assert.match(text, /drink and any other food/);
+  assert.equal(F.MIX_LONG_BIKE_MIN, 150);
+  assert.match(text, /longer than 2 hours 30/);
+  const gel = F.DEFAULT_PRODUCTS[0];
+  const drink = F.DEFAULT_PRODUCTS[1];
+  const input = { distance: '70.3', bikeMin: 165, runMin: 115, heat: 'warm', gut: 60, sweat: null, gel };
+  assert.match(text, new RegExp(`Your gel has ${gel.carbs} g`));
+  assert.match(text, new RegExp(`That is ${F.planFuel({ ...input, drink: null }).bike.gels} gels on the bike`));
+  assert.match(text, new RegExp(`one ${drink.carbs} g serving`));
+  assert.match(text, new RegExp(`You need ${F.planFuel({ ...input, drink }).bike.gels} gels on the bike`));
+  assert.match(text, /10\.1123\/ijsnem\.2026-0135/, 'names its source');
+  assert.match(src, /href="\.\.\/index\.html#\/setup\/1"/, 'ends in a link to the planner');
+});
