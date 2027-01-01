@@ -32,6 +32,22 @@ These are listed so the next pass knows where to look. None was read, so none is
 
 The publisher pages for the first two answered 403 from this environment, and PubMed answered with a blocked page. A copy on PubMed Central, or one you supply, would unblock them.
 
+## Sources read 1 January 2027 (RD-048)
+
+According to PubMed. Nothing below marks a range checked, and no number changed.
+
+| Source | Read how | What it says that touches a range | Rows it touches |
+| --- | --- | --- | --- |
+| Jeukendrup (2014), *A step towards personalized sports nutrition*, [10.1007/s40279-014-0148-z](https://doi.org/10.1007/s40279-014-0148-z) | Full text, PubMed Central PMC4008807. The author's affiliation is the Gatorade Sports Science Institute. | One carbohydrate source is used up to about 60 g/h, recommended for 2 to 3 h. About 90 g/h is for ultra-endurance and needs multiple transportable carbohydrates; their benefit shows mainly from 2.5 h. The advice is not different for cyclists and runners. Adjust down at low intensity; train the gut. The figures come from trained athletes. | `CARB_CEILING` (bike 90, run 60: partial support), `MIX_FREE_CARBS` 60 and `MIX_LONG_BIKE_MIN` 150 (partial). It gives no support for the 30 g/h run ceiling at Sprint and Olympic. |
+| Wu et al. (2014), review of triathlon pacing, [10.2147/OAJSM.S44392](https://doi.org/10.2147/OAJSM.S44392) | Full text, PMC4172046. | The best pacing strategy across distances is "currently unclear". It gives no intensity-factor figures. | `BIKE_IF`: not supported. |
+| Wu et al. (2015), pacing in sprint, Olympic and half-Ironman races, [10.1007/s00421-014-3096-2](https://doi.org/10.1007/s00421-014-3096-2) | Abstract only. Eight trained men. | No intensity-factor figures in the abstract. | `BIKE_IF`: nothing either way. |
+| ACSM, AND and DC joint position (2016), [10.1249/MSS.0000000000000852](https://doi.org/10.1249/MSS.0000000000000852) | Abstract only. | No figures in the abstract. | None. |
+| Wilderness Medical Society EAH guideline (2019), [10.1016/j.wem.2019.11.003](https://doi.org/10.1016/j.wem.2019.11.003) | Abstract only. | About recognising and treating hyponatraemia. No drinking volumes in the abstract. | None. |
+
+The Third EAH Consensus (2015), [10.1097/JSM.0000000000000221](https://doi.org/10.1097/JSM.0000000000000221), has no abstract on PubMed and was not read.
+
+Still open: the run rows have no run-specific source, and every pacing factor in `pace.js` has no source.
+
 ## The register
 
 Status is one of: **UNCHECKED, source read, partial** (a source covers part of the number), **UNCHECKED, no source read**, **UNCHECKED, being retired** (a decision of 4 Dec 2026 removes it; see criterion 39 of `docs/spec.md`), or **UNCHECKED, input limit** (a limit on what can be typed or accepted, not advice). Every row is UNCHECKED.
