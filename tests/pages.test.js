@@ -279,7 +279,7 @@ test('the app has two outside links, both to Gumroad, and the pack link is opene
   const app = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
   const urls = [...app.matchAll(/https?:\/\/[^\s'")]+/g)].map((m) => m[0]).filter((u) => !/w3\.org/.test(u));
   assert.deepEqual(urls, ['https://jthoyer.gumroad.com/l/FuelRehearsal', 'https://jthoyer.gumroad.com/l/RaceWeekend']);
-  const link = /h\('a', \{ class: '([^']*)', href: PACK_URL, target: '_blank', rel: '([^']*)' \}/.exec(app);
+  const link = /h\('a', \{ class: '([^']*)', href: PACK_URL \+ '\?ref=app-card', target: '_blank', rel: '([^']*)' \}/.exec(app);
   assert.ok(link, 'the pack link is built from PACK_URL');
   assert.match(link[1], /\bghost\b/, 'the pack link is an outline button, not yellow');
   assert.match(link[2], /\bnoopener\b/);
@@ -303,7 +303,7 @@ test('the footer links to the workbook and the pack on Gumroad under the race da
   assert.match(block, /class: 'plinks'/);
   assert.match(block, /h\('h3', null, 'More from TRI Momentum'\)/);
   assert.match(block, /href: WORKBOOK_URL, target: '_blank', rel: 'noopener'/);
-  assert.match(block, /href: PACK_URL, target: '_blank', rel: 'noopener'/);
+  assert.match(block, /href: PACK_URL \+ '\?ref=app-footer', target: '_blank', rel: 'noopener'/);
   assert.equal((block.match(/On Gumroad/g) || []).length, 2, 'both links say On Gumroad');
   assert.equal((block.match(/\(opens in a new tab\)/g) || []).length, 2, 'both links say they open in a new tab');
   assert.doesNotMatch(block, /fetch|XMLHttpRequest|sendBeacon|RD\.stats|onclick/, 'workbookLinks sends nothing and counts nothing');

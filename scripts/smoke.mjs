@@ -296,7 +296,7 @@ check((await guides.getByRole('link').count()) === 3 && (await guides.getByRole(
 }
 {
   const pk = page.locator('section.plinks').getByRole('link', { name: /Race Weekend Operations Pack/ });
-  check((await page.locator('section.plinks').getByRole('link').count()) === 2 && (await pk.count()) === 1 && (await pk.getAttribute('href')) === 'https://jthoyer.gumroad.com/l/RaceWeekend' && (await pk.getAttribute('target')) === '_blank' && /noopener/.test(await pk.getAttribute('rel')) && /On Gumroad/.test(await pk.innerText()) && (await pk.evaluate((e) => e.getBoundingClientRect().height >= 44)), 'The footer pack link goes to the Gumroad page in a new tab with noopener, says On Gumroad and is at least 44 px high, and the section holds two links');
+  check((await page.locator('section.plinks').getByRole('link').count()) === 2 && (await pk.count()) === 1 && (await pk.getAttribute('href')) === 'https://jthoyer.gumroad.com/l/RaceWeekend?ref=app-footer' && (await pk.getAttribute('target')) === '_blank' && /noopener/.test(await pk.getAttribute('rel')) && /On Gumroad/.test(await pk.innerText()) && (await pk.evaluate((e) => e.getBoundingClientRect().height >= 44)), 'The footer pack link goes to the Gumroad page in a new tab with noopener, says On Gumroad and is at least 44 px high, and the section holds two links');
 }
 {
   await page.goto(base + '/index.html');
@@ -823,7 +823,7 @@ check((await page.locator('.btn:not(.ghost)').count()) === 1 && (await page.loca
 const pack = page.locator('section.pack');
 const packLink = pack.getByRole('link', { name: /See the pack on Gumroad/ });
 check((await pack.count()) === 1 && (await pack.getByRole('heading', { name: 'Racing away from home?' }).isVisible()) && /paid download, sold on Gumroad/.test(await pack.innerText()), 'The race card has a visible "Racing away from home?" card that says the pack is a paid download on Gumroad');
-check((await packLink.getAttribute('href')) === 'https://jthoyer.gumroad.com/l/RaceWeekend' && (await packLink.getAttribute('target')) === '_blank' && /noopener/.test(await packLink.getAttribute('rel')) && (await packLink.evaluate((e) => e.classList.contains('ghost') && e.getBoundingClientRect().height >= 44)), 'The pack link goes to the Gumroad page in a new tab with noopener, is an outline button and is at least 44 px high');
+check((await packLink.getAttribute('href')) === 'https://jthoyer.gumroad.com/l/RaceWeekend?ref=app-card' && (await packLink.getAttribute('target')) === '_blank' && /noopener/.test(await packLink.getAttribute('rel')) && (await packLink.evaluate((e) => e.classList.contains('ghost') && e.getBoundingClientRect().height >= 44)), 'The pack link goes to the Gumroad page in a new tab with noopener, is an outline button and is at least 44 px high');
 // RD-037, spec criterion 14: no print root and no print stylesheet. The browser prints the screen as it is.
 check(await page.evaluate(() => !document.getElementById('print-root') && ![...document.styleSheets].some((sh) => [...sh.cssRules].some((r) => r.constructor.name === 'CSSMediaRule' && /print/.test(r.media.mediaText)))), 'There is no #print-root and no print stylesheet');
 await wordsClean('The race card');
